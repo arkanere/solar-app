@@ -1,4 +1,4 @@
-// POST /api/submitDesignLead — "Claim introductory price" form on /solar-design.
+// POST /api/submitDesignLead — the two-step form on /solar-design/start.
 // Public (no auth). Saves one row to design_leads.
 import { db } from '$lib/server/db';
 import { json } from '@sveltejs/kit';
@@ -41,6 +41,10 @@ export const POST: RequestHandler = async ({ request }) => {
 			state,
 			nextProjectKwp: Number.isFinite(kwp) && kwp > 0 && kwp < 1e8 ? kwp.toFixed(2) : null,
 			projectsPerMonth: str(body.projectsPerMonth, 40) || null,
+			role: str(body.role, 60) || null,
+			projectsLastYear: str(body.projectsLastYear, 40) || null,
+			typicalSize: str(body.typicalSize, 40) || null,
+			websiteOrGst: str(body.websiteOrGst, 200) || null,
 			wantsSample: body.wantsSample === true,
 			source: SOURCES.has(source) ? source : null,
 			urlParams: str(body.urlParams, 1000) || null,

@@ -262,25 +262,6 @@ export const callsafehandles = pgTable("callsafehandles", {
 		}).onDelete("cascade"),
 ]);
 
-export const designLeads = pgTable("design_leads", {
-	id: serial().primaryKey().notNull(),
-	name: text().notNull(),
-	company: text().notNull(),
-	phone: text().notNull(),
-	state: text().notNull(),
-	nextProjectKwp: numeric("next_project_kwp", { precision: 10, scale:  2 }),
-	projectsPerMonth: text("projects_per_month"),
-	wantsSample: boolean("wants_sample").default(false).notNull(),
-	source: text(),
-	urlParams: text("url_params"),
-	referrer: text(),
-	userAgent: text("user_agent"),
-	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
-}, (table) => [
-	index("design_leads_created_at_idx").using("btree", table.createdAt.desc().nullsFirst().op("timestamptz_ops")),
-	index("design_leads_phone_idx").using("btree", table.phone.asc().nullsLast().op("text_ops")),
-]);
-
 export const svProposals = pgTable("sv_proposals", {
 	id: serial().primaryKey().notNull(),
 	customerName: varchar("customer_name", { length: 255 }).notNull(),
@@ -394,6 +375,29 @@ export const businessContactPersons = pgTable("business_contact_persons", {
 		}).onDelete("cascade"),
 	unique("business_contact_persons_account_business_id_key").on(table.accountBusinessId),
 	check("business_contact_persons_role_check", sql`role = ANY (ARRAY['proprietor'::text, 'employee'::text, 'third_party'::text])`),
+]);
+
+export const designLeads = pgTable("design_leads", {
+	id: serial().primaryKey().notNull(),
+	name: text().notNull(),
+	company: text().notNull(),
+	phone: text().notNull(),
+	state: text().notNull(),
+	nextProjectKwp: numeric("next_project_kwp", { precision: 10, scale:  2 }),
+	projectsPerMonth: text("projects_per_month"),
+	wantsSample: boolean("wants_sample").default(false).notNull(),
+	source: text(),
+	urlParams: text("url_params"),
+	referrer: text(),
+	userAgent: text("user_agent"),
+	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+	role: text(),
+	projectsLastYear: text("projects_last_year"),
+	typicalSize: text("typical_size"),
+	websiteOrGst: text("website_or_gst"),
+}, (table) => [
+	index("design_leads_created_at_idx").using("btree", table.createdAt.desc().nullsFirst().op("timestamptz_ops")),
+	index("design_leads_phone_idx").using("btree", table.phone.asc().nullsLast().op("text_ops")),
 ]);
 
 export const solarBrands = pgTable("solar_brands", {

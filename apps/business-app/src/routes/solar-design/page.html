@@ -131,6 +131,9 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdro
 .pkg-head{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap}
 .one-badge{background:var(--forest);color:#fff;border-radius:var(--r);padding:18px 22px;max-width:360px;font-size:15px}
 .one-badge strong{display:block;font-family:var(--hd);font-size:18px;margin-bottom:4px;color:var(--sun-2)}
+.own-sw{margin-top:28px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--sun);border-radius:var(--r);padding:18px 22px;font-size:16px;color:var(--muted)}
+.own-sw strong{display:block;font-family:var(--hd);font-size:19px;color:var(--forest);margin-bottom:4px}
+.own-sw.proof{border-left-color:var(--green)}
 .pkg-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:40px}
 .pkg-card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:24px;display:flex;flex-direction:column}
 .pkg-card .num{font-family:var(--hd);font-weight:800;font-size:13px;color:var(--sun);letter-spacing:.06em}
@@ -227,22 +230,9 @@ td:last-child{font-weight:600;color:var(--forest)}
 .claim-list{list-style:none;margin-top:26px;display:grid;gap:12px}
 .claim-list li{display:flex;gap:12px;align-items:flex-start;font-size:16px;color:#e6f0e9}
 .claim-list li::before{content:"✓";flex:none;width:24px;height:24px;border-radius:50%;background:var(--sun);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}
-form{background:#fff;color:var(--ink);border-radius:18px;padding:30px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
-#f-body h3{font-size:22px;color:var(--forest)}
-#f-body > p{font-size:14.5px;color:var(--muted);margin:4px 0 18px}
-.f-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.f{display:flex;flex-direction:column;gap:6px}
-.f.full{grid-column:1/-1}
-.f label{font-size:13.5px;font-weight:600;color:var(--forest)}
-.f input,.f select{padding:12px 13px;border:1.5px solid var(--line);border-radius:10px;font:inherit;font-size:15px;background:#fff;color:var(--ink)}
-.f input:focus,.f select:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(47,143,70,.12)}
-.f-check{grid-column:1/-1;display:flex;gap:10px;align-items:center;font-size:14.5px;color:#33443a}
-.f-check input{width:18px;height:18px;accent-color:var(--green)}
-form .btn{width:100%;margin-top:18px;font-size:17px}
-.f-note{font-size:12.5px;color:var(--muted);text-align:center;margin-top:10px}
-.f-ok{display:none;text-align:center;padding:30px 10px}
-.f-ok h3{margin:10px 0 6px}
-.f-ok p{color:var(--muted)}
+.claim-cta{text-align:center}
+.claim-cta .btn{font-size:18px;padding:18px 34px}
+.claim-cta p{margin-top:12px;font-size:14.5px;color:#b9d2c1}
 
 /* faq */
 .faq-list{max-width:820px;margin:36px auto 0;display:grid;gap:12px}
@@ -285,7 +275,7 @@ footer{background:var(--forest);color:#b9d2c1;padding:36px 0 96px;font-size:14px
   section{padding:60px 0}
   .hero{padding:32px 0 30px}
   .stats-grid{grid-template-columns:1fr 1fr;row-gap:22px}
-  .pkg-grid,.sheet-grid,.f-grid{grid-template-columns:1fr}
+  .pkg-grid,.sheet-grid{grid-template-columns:1fr}
   .sheet-grid{grid-template-columns:1fr 1fr}
   .nav-cta .btn-wa{display:none}
   .brand img{height:38px}
@@ -294,7 +284,6 @@ footer{background:var(--forest);color:#b9d2c1;padding:36px 0 96px;font-size:14px
   .cmp th,.cmp td{padding:12px 14px}
   .mbar{display:flex}
   .hero-ctas .btn{flex:1}
-  form{padding:22px}
   .pill{font-size:13px}
 }
 </style>
@@ -312,8 +301,7 @@ footer{background:var(--forest);color:#b9d2c1;padding:36px 0 96px;font-size:14px
       <a href="#faq">FAQ</a>
     </nav>
     <div class="nav-cta">
-      <a class="btn btn-wa btn-sm js-wa" href="#" data-msg="general"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4C2.7 15.6 2.2 13.8 2.2 12 2.2 6.6 6.6 2.2 12 2.2S21.8 6.6 21.8 12 17.4 21.8 12 21.8zM12 0C5.4 0 0 5.4 0 12c0 2.1.6 4.2 1.6 6L0 24l6.2-1.6c1.8 1 3.8 1.5 5.8 1.5 6.6 0 12-5.4 12-12S18.6 0 12 0z"/></svg>WhatsApp</a>
-      <a class="btn btn-sun btn-sm" href="#claim">Get started</a>
+      <a class="btn btn-sun btn-sm" href="/solar-design/start">Start your project</a>
     </div>
   </div>
 </header>
@@ -329,12 +317,11 @@ footer{background:var(--forest);color:#b9d2c1;padding:36px 0 96px;font-size:14px
       <p class="sub" id="sub">For commercial rooftops, industrial sheds and ground-mount plants, anywhere in India.</p>
       <ul class="hero-list">
         <li>Layout</li><li>3D model</li><li>CEIG-ready SLD</li><li>Structural drawings</li>
-        <li>Shadow analysis</li><li>Generation report</li><li>DPR</li><li>Story video</li>
+        <li>Shadow analysis</li><li>Generation report</li><li>Bill of materials</li><li>Fabrication schedule</li><li>DPR with financials</li><li>Story video</li>
       </ul>
       <p class="hero-fmt">PDF · DXF · DWG (AutoCAD)</p>
       <div class="hero-ctas">
-        <a class="btn btn-sun" href="#claim">Get started →</a>
-        <a class="btn btn-wa js-wa" href="#" data-msg="project"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4C2.7 15.6 2.2 13.8 2.2 12 2.2 6.6 6.6 2.2 12 2.2S21.8 6.6 21.8 12 17.4 21.8 12 21.8zM12 0C5.4 0 0 5.4 0 12c0 2.1.6 4.2 1.6 6L0 24l6.2-1.6c1.8 1 3.8 1.5 5.8 1.5 6.6 0 12-5.4 12-12S18.6 0 12 0z"/></svg>WhatsApp your project</a>
+        <a class="btn btn-sun" href="/solar-design/start">Start your project →</a>
       </div>
       <div class="hero-note"><span>No subscription</span><span>Pay per project</span></div>
     </div>
@@ -355,7 +342,7 @@ footer{background:var(--forest);color:#b9d2c1;padding:36px 0 96px;font-size:14px
     <div class="stat"><strong>35</strong><span>design packages delivered</span></div>
     <div class="stat"><strong>8</strong><span>states worked in</span></div>
     <div class="stat"><strong>50 <small>kWp</small> – 5 <small>MWp</small></strong><span>project size</span></div>
-    <div class="stat"><strong>48 <small>hrs</small></strong><span>delivery time</span></div>
+    <div class="stat"><strong>48 <small>hrs</small></strong><span>delivery, up to 500 kWp</span></div>
   </div>
 </div>
 
@@ -399,6 +386,7 @@ footer{background:var(--forest);color:#b9d2c1;padding:36px 0 96px;font-size:14px
       </div>
       <div class="one-badge"><strong>No tiers. No add-ons.</strong>We don't sell drawings piece by piece. You get the complete package on every project.</div>
     </div>
+    <div class="own-sw"><strong>Purpose-built for solar. Not borrowed from AutoCAD.</strong>We built our own design software for one job: solar plants. That's how you get Tier 1 accuracy in 48 hours.</div>
     <div class="pkg-grid">
       <div class="pkg-card">
         <span class="num">01</span>
@@ -410,6 +398,8 @@ footer{background:var(--forest);color:#b9d2c1;padding:36px 0 96px;font-size:14px
           <li>Structural drawings (mounting structure)</li>
           <li>CEIG-ready single line diagram (SLD)</li>
           <li>Earthing &amp; earth pit details</li>
+          <li>Lightning arrester layout</li>
+          <li>Fabrication schedule (every steel member)</li>
         </ul>
       </div>
       <div class="pkg-card">
@@ -424,26 +414,28 @@ footer{background:var(--forest);color:#b9d2c1;padding:36px 0 96px;font-size:14px
       </div>
       <div class="pkg-card">
         <span class="num">03</span>
-        <h3>Generation report &amp; DPR</h3>
+        <h3>Generation report, BOM &amp; DPR</h3>
         <ul>
           <li>Annual &amp; month-wise generation</li>
           <li>P50 and P90 estimates</li>
           <li>Specific yield &amp; performance ratio</li>
           <li>Irradiation &amp; system-loss analysis</li>
-          <li>DPR (detailed project report)</li>
+          <li>Bill of materials with indicative rates</li>
+          <li>DPR with financials: payback, IRR, NPV, LCOE</li>
         </ul>
       </div>
       <div class="pkg-card">
         <span class="num">04</span>
-        <h3>DISCOM approval documents</h3>
+        <h3>DISCOM &amp; CEIG approval documents</h3>
         <ul>
           <li>DISCOM-specific documentation</li>
-          <li>Chief Engineer-level approval template</li>
+          <li>CEIG approval drawings &amp; documents</li>
           <li>Technical drawings for approval</li>
           <li>Available for any state</li>
         </ul>
       </div>
     </div>
+    <div class="own-sw proof"><strong>Every calculation shown, ready for your engineer to check.</strong>String sizing, voltage drop and cable sizing, wind load to IS 875, lightning protection to NF C 17-102. Nothing hidden behind a drawing.</div>
     <div class="pkg-foot">
       <span>📁 <b>PDF · DXF · DWG (AutoCAD)</b></span>
       <span>🏠 <b>Commercial rooftops, industrial sheds &amp; ground-mount</b></span>
@@ -475,7 +467,7 @@ footer{background:var(--forest);color:#b9d2c1;padding:36px 0 96px;font-size:14px
     <div class="center">
       <span class="eyebrow">See the work</span>
       <h2 class="h2">A real drawing set: 50.14 kWp office rooftop, Mumbai</h2>
-      <p class="lead">Here are 9 sheets from one delivered package, with client names removed. Click any sheet to view it full size.</p>
+      <p class="lead">Here are 12 sheets from one delivered package, with client names removed. Click any sheet to view it full size.</p>
     </div>
     <div class="sheet-grid" id="sheets">
       <button class="sheet" data-i="0"><img loading="lazy" decoding="async" src="/solar-design-assets/cc60c681bb.webp" alt="Site satellite view"><div><b>Site satellite view</b><small>Location &amp; roof trace</small></div></button>
@@ -487,10 +479,12 @@ footer{background:var(--forest);color:#b9d2c1;padding:36px 0 96px;font-size:14px
       <button class="sheet" data-i="6"><img loading="lazy" decoding="async" src="/solar-design-assets/1ce950d930.webp" alt="Lightning arrester layout"><div><b>Lightning arrester layout</b><small>LA position &amp; protection range</small></div></button>
       <button class="sheet" data-i="7"><img loading="lazy" decoding="async" src="/solar-design-assets/c556fde512.webp" alt="Fabrication schedule"><div><b>Fabrication schedule</b><small>Every steel member, marked</small></div></button>
       <button class="sheet" data-i="8"><img loading="lazy" decoding="async" src="/solar-design-assets/98635a733f.webp" alt="Bill of materials"><div><b>Bill of materials</b><small>Quantities &amp; indicative rates</small></div></button>
+      <button class="sheet" data-i="9"><img loading="lazy" decoding="async" src="/solar-design-assets/f3fb2f16fc.webp" alt="Generation report" style="object-position:top"><div><b>Generation report</b><small>P50/P90, monthly energy &amp; losses</small></div></button>
+      <button class="sheet" data-i="10"><img loading="lazy" decoding="async" src="/solar-design-assets/28a355aa5a.webp" alt="DPR: executive summary" style="object-position:top"><div><b>DPR: executive summary</b><small>Size, yield, cost, payback &amp; IRR</small></div></button>
+      <button class="sheet" data-i="11"><img loading="lazy" decoding="async" src="/solar-design-assets/1408dd97b6.webp" alt="DPR: finance" style="object-position:top"><div><b>DPR: finance</b><small>Payback, IRR, NPV, LCOE &amp; DSCR</small></div></button>
     </div>
     <div class="samples-cta">
-      <a class="btn btn-sun" href="#claim">Get started →</a>
-      <a class="btn btn-wa js-wa" href="#" data-msg="sample">Get the full sample set on WhatsApp</a>
+      <a class="btn btn-sun" href="/solar-design/start">Start your project →</a>
     </div>
   </div>
 </section>
@@ -503,7 +497,7 @@ footer{background:var(--forest);color:#b9d2c1;padding:36px 0 96px;font-size:14px
     <div class="steps-grid">
       <div class="steps">
         <div class="step"><div class="n">1</div><div><h3>Share your site details</h3><p>Send the project details on WhatsApp: location, roof photos and the equipment you plan to use.</p></div></div>
-        <div class="step"><div class="n">2</div><div><h3>We prepare the full package</h3><p>Drawings, CEIG-ready SLD, 3D model, generation report, DPR, story video and DISCOM documents, ready within 48 hours.</p></div></div>
+        <div class="step"><div class="n">2</div><div><h3>We prepare the full package</h3><p>Drawings, CEIG-ready SLD, 3D model, generation report, DPR, story video and DISCOM documents, ready within 48 hours for plants up to 500 kWp.</p></div></div>
         <div class="step"><div class="n">3</div><div><h3>Review and share feedback</h3><p>Check the deliverables and tell us if anything needs changing.</p></div></div>
         <div class="step"><div class="n">4</div><div><h3>Quote, apply and install</h3><p>Use the package for your customer proposal, DISCOM application and installation team.</p></div></div>
       </div>
@@ -556,59 +550,36 @@ footer{background:var(--forest);color:#b9d2c1;padding:36px 0 96px;font-size:14px
 
     <div class="cmp">
       <table>
-        <thead><tr><th></th><th>In-house designer</th><th class="us">Solar Vipani</th></tr></thead>
+        <thead><tr><th></th><th>Hiring a designer</th><th class="us">Solar Vipani</th></tr></thead>
         <tbody>
+          <tr><td>Design quality</td><td>Depends on who you can hire</td><td class="us">Tier 1 EPC standard, on every project</td></tr>
           <tr><td>Cost</td><td>Fixed monthly salary</td><td class="us">Pay only per project</td></tr>
           <tr><td>Slow months</td><td>You still pay</td><td class="us">You pay nothing</td></tr>
           <tr><td>3D &amp; simulation software</td><td>Licences to buy and learn</td><td class="us">Included in every package</td></tr>
-          <tr><td>DISCOM documents</td><td>Learn each state's process</td><td class="us">Any state, handled for you</td></tr>
-          <tr><td>Turnaround</td><td>Depends on their workload</td><td class="us">48 hours</td></tr>
+          <tr><td>Turnaround</td><td>Depends on their workload</td><td class="us">48 hours, up to 500 kWp</td></tr>
         </tbody>
       </table>
     </div>
   </div>
 </section>
 
-<!-- CLAIM FORM -->
+<!-- NEXT STEP -->
 <section class="claim" id="claim">
   <div class="wrap claim-grid">
     <div>
       <span class="eyebrow">Next step</span>
       <h2 class="h2">Send us your next project</h2>
-      <p class="lead">Fill in your details and we'll reach out on WhatsApp to confirm your price and start your first project.</p>
+      <p class="lead">Two quick steps: four questions about your company, then your contact details. We reply on WhatsApp within 4 working hours.</p>
       <ul class="claim-list">
         <li>Full package: drawings, 3D model, generation report, DPR, story video, DISCOM documents</li>
         <li>PDF · DXF · DWG (AutoCAD) files</li>
-        <li>Delivered in 48 hours</li>
+        <li>Delivered in 48 hours, up to 500 kWp</li>
       </ul>
     </div>
-    <form id="form" novalidate>
-      <div id="f-body">
-        <h3>Share your project</h3>
-        <p>Takes 30 seconds. No payment needed now.</p>
-        <div class="f-grid">
-          <div class="f"><label for="f-name">Your name *</label><input id="f-name" required autocomplete="name"></div>
-          <div class="f"><label for="f-co">Company name *</label><input id="f-co" required autocomplete="organization"></div>
-          <div class="f"><label for="f-ph">WhatsApp number *</label><input id="f-ph" type="tel" required inputmode="tel" placeholder="10-digit mobile" autocomplete="tel"></div>
-          <div class="f"><label for="f-st">State *</label>
-            <select id="f-st" required><option value="">Select state</option></select>
-          </div>
-          <div class="f"><label for="f-kw">Next project size (kWp)</label><input id="f-kw" type="number" min="50" max="5000" placeholder="e.g. 100"></div>
-          <div class="f"><label for="f-n">Projects per month</label>
-            <select id="f-n"><option value="">Select</option><option>1 – 2</option><option>3 – 5</option><option>6 – 10</option><option>More than 10</option></select>
-          </div>
-          <input id="f-web" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
-          <label class="f-check"><input type="checkbox" id="f-sample" checked> Also send me the full sample drawing set</label>
-        </div>
-        <button class="btn btn-sun" type="submit">Send my details →</button>
-        <p class="f-note">We'll reply on WhatsApp. No spam.</p>
-      </div>
-      <div class="f-ok" id="f-ok">
-        <div class="ico" style="margin:0 auto;width:56px;height:56px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12l5 5L20 7"/></svg></div>
-        <h3>You're in!</h3>
-        <p>We've opened WhatsApp with your details. Press send and our team will get back to you shortly.</p>
-      </div>
-    </form>
+    <div class="claim-cta">
+      <a class="btn btn-sun" href="/solar-design/start">Start your project →</a>
+      <p>Takes under a minute. No payment needed now.</p>
+    </div>
   </div>
 </section>
 
@@ -620,14 +591,16 @@ footer{background:var(--forest);color:#b9d2c1;padding:36px 0 96px;font-size:14px
       <h2 class="h2">Questions EPCs ask us</h2>
     </div>
     <div class="faq-list">
-      <details><summary>Who is this service for?</summary><p>Solar EPC companies and installers across India who want reliable design and documentation without hiring or training an in-house design team.</p></details>
+      <details><summary>Who is this service for?</summary><p>Owners of solar EPCs who want Tier 1 design on every project without building a full design team, and design heads at larger EPCs who need extra capacity in peak months.</p></details>
+      <details><summary>We already have a design team. Why use you?</summary><p>Use us as extra capacity when projects pile up, or for the parts your team doesn't make today: 3D model, story video, generation report and DPR. Your engineers review and approve; we produce. DWG and DXF files mean your team can edit anything.</p></details>
       <details><summary>Can I order only the layout or only the SLD?</summary><p>No. We offer one complete package: engineering drawings with a CEIG-ready SLD, 3D model and shadow analysis, generation report and DPR, story video and DISCOM documents. Every project gets all of it, so you never have to go back for a missing piece.</p></details>
-      <details><summary>How fast will I get the drawings?</summary><p>Within 48 hours.</p></details>
+      <details><summary>How fast will I get the drawings?</summary><p>Within 48 hours for plants up to 500 kWp. Larger plants on a timeline agreed with you.</p></details>
       <details><summary>What do I need to send to get started?</summary><p>Plant size, a Google Maps location pin, roof or ground photos (a video is better), panel and inverter details, the roof area marked on Google Maps, and a simple hand-drawn roof sketch with dimensions and North direction. If something is missing, send what you have and we'll guide you.</p></details>
       <details><summary>Do you handle DISCOM documents for my state?</summary><p>Yes. We prepare DISCOM-specific documents for any state in India.</p></details>
+      <details><summary>Will you contact my customer?</summary><p>No. We work only with you. Your company name and logo go on every sheet as the EPC; we appear only as the designer.</p></details>
       <details><summary>Which file formats do you deliver?</summary><p>PDF, DXF and DWG (AutoCAD). Other formats on request.</p></details>
       <details><summary>What project sizes do you take?</summary><p>We work on projects from 50 kWp to 5 MWp: commercial rooftops, industrial sheds and ground-mount plants.</p></details>
-      <details><summary>What if I need changes?</summary><p>Review the package and share your feedback. Revisions and any additional scope are discussed and agreed for each project.</p></details>
+      <details><summary>What if I need changes?</summary><p>One round of revisions is included in the price. Changes in scope are quoted separately.</p></details>
     </div>
   </div>
 </section>
@@ -637,11 +610,11 @@ footer{background:var(--forest);color:#b9d2c1;padding:36px 0 96px;font-size:14px
   <div class="wrap final-box">
     <div>
       <h2>Have a project coming up?</h2>
-      <p>Message us on WhatsApp and ask for a reference sample design.</p>
+      <p>Share your project details and we'll reply within 4 working hours. Prefer to talk? Call or WhatsApp us.</p>
     </div>
     <div class="btns">
-      <a class="btn btn-sun" href="#claim">Get started →</a>
-      <a class="btn btn-wa js-wa" href="#" data-msg="sample">WhatsApp +91 89830 66701</a>
+      <a class="btn btn-sun" href="/solar-design/start">Start your project →</a>
+      <a class="btn btn-wa js-wa" href="#" data-msg="talk">WhatsApp +91 89830 66701</a>
     </div>
   </div>
 </section>
@@ -657,8 +630,7 @@ footer{background:var(--forest);color:#b9d2c1;padding:36px 0 96px;font-size:14px
 </footer>
 
 <div class="mbar">
-  <a class="btn btn-wa js-wa" href="#" data-msg="project">WhatsApp</a>
-  <a class="btn btn-sun" href="#claim">Get started</a>
+  <a class="btn btn-sun" href="/solar-design/start">Start your project</a>
 </div>
 
 <div class="lb" id="lb" role="dialog" aria-modal="true">
@@ -688,15 +660,11 @@ footer{background:var(--forest);color:#b9d2c1;padding:36px 0 96px;font-size:14px
   if (heads[src]) { document.getElementById("h1").innerHTML = heads[src][0]; document.getElementById("sub").textContent = heads[src][1]; }
 
   // WhatsApp links
-  var msgs = {
-    general: "Hi Solar Vipani, I'd like to know more about your solar design package.",
-    project: "Hi Solar Vipani, I have a solar project and would like the complete design package. Plant size: ___ kWp. Location: ___",
-    sample: "Hi Solar Vipani, please send me the full sample drawing set (50.14 kWp)."
-  };
+  var msgs = { talk: "Hi Solar Vipani, I have a solar project coming up and would like to talk." };
   function waLink(t){ return "https://wa.me/" + WA + "?text=" + encodeURIComponent(t + (src ? " [via " + src + "]" : "")); }
   document.querySelectorAll(".js-wa").forEach(function(a){
-    a.href = waLink(msgs[a.dataset.msg] || msgs.general); a.target = "_blank"; a.rel = "noopener";
-    a.addEventListener("click", function(){ try { fbq("track", "Contact", { content_name: "whatsapp_" + (a.dataset.msg || "general") }); } catch (_) {} });
+    a.href = waLink(msgs[a.dataset.msg] || msgs.talk); a.target = "_blank"; a.rel = "noopener";
+    a.addEventListener("click", function(){ try { fbq("track", "Contact", { content_name: "whatsapp_" + (a.dataset.msg || "talk") }); } catch (_) {} });
   });
 
   // Price calculator
@@ -714,41 +682,14 @@ footer{background:var(--forest);color:#b9d2c1;padding:36px 0 96px;font-size:14px
   }
   document.getElementById("kwp").addEventListener("input", calc); calc();
 
-  // States
-  var states = ["Andaman & Nicobar","Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chandigarh","Chhattisgarh","Dadra & Nagar Haveli and Daman & Diu","Delhi","Goa","Gujarat","Haryana","Himachal Pradesh","Jammu & Kashmir","Jharkhand","Karnataka","Kerala","Ladakh","Lakshadweep","Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha","Puducherry","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal"];
-  var sel = document.getElementById("f-st");
-  states.forEach(function(s){ var o = document.createElement("option"); o.textContent = s; sel.appendChild(o); });
+  // Form page links keep the ad's query string, so the lead keeps its source.
+  document.querySelectorAll('a[href="/solar-design/start"]').forEach(function(a){ a.href += location.search; });
 
-  // Form: validates, then opens WhatsApp with the details (connect to a CRM / Google Sheet later)
-  document.getElementById("form").addEventListener("submit", function(e){
-    e.preventDefault();
-    var ids = ["f-name","f-co","f-ph","f-st"], ok = true;
-    ids.forEach(function(id){ var el = document.getElementById(id); var bad = !el.value.trim() || (id === "f-ph" && el.value.replace(/\D/g,"").length < 10); el.style.borderColor = bad ? "#d9412b" : ""; if (bad) ok = false; });
-    if (!ok) return;
-    var v = function(id){ return document.getElementById(id).value.trim(); };
-    var t = "Hi Solar Vipani, I'd like to get started with your solar design package.\n" +
-      "Name: " + v("f-name") + "\nCompany: " + v("f-co") + "\nWhatsApp: " + v("f-ph") + "\nState: " + v("f-st") +
-      (v("f-kw") ? "\nNext project: " + v("f-kw") + " kWp" : "") + (v("f-n") ? "\nProjects per month: " + v("f-n") : "") +
-      (document.getElementById("f-sample").checked ? "\nPlease also send the full sample drawing set." : "");
-    try {
-      fetch("/api/submitDesignLead", {
-        method: "POST", keepalive: true, headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: v("f-name"), company: v("f-co"), phone: v("f-ph"), state: v("f-st"),
-          nextProjectKwp: v("f-kw"), projectsPerMonth: v("f-n"),
-          wantsSample: document.getElementById("f-sample").checked,
-          website: v("f-web"), source: src, urlParams: location.search.slice(1), referrer: document.referrer
-        })
-      }).catch(function(){});
-    } catch (_) {}
-    try { fbq("track", "Lead", { content_name: "solar_design_claim", value: 1000, currency: "INR" }); } catch (_) {}
-    try { gtag("event", "generate_lead", { form: "solar_design_claim" }); } catch (_) {}
-    try { window.posthog && posthog.capture("solar_design_claim_submitted", { state: v("f-st"), kwp: v("f-kw") }); } catch (_) {}
-    try { window.umami && umami.track("solar_design_claim_submitted"); } catch (_) {}
-    window.open(waLink(t), "_blank");
-    document.getElementById("f-body").style.display = "none";
-    document.getElementById("f-ok").style.display = "block";
-  });
+  // Meta: ViewContent once the samples come into view.
+  if ("IntersectionObserver" in window) {
+    var seen = new IntersectionObserver(function(es){ if (es[0].isIntersecting) { seen.disconnect(); try { fbq("track", "ViewContent", { content_name: "solar_design_samples" }); } catch (_) {} } }, {threshold:.25});
+    seen.observe(document.getElementById("samples"));
+  }
 
   // Lightbox
   var sheets = Array.prototype.slice.call(document.querySelectorAll(".sheet"));
