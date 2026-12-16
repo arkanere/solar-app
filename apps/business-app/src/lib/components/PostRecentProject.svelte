@@ -297,10 +297,24 @@
 	}
 
 	// Handle image file selection
-	function handleImageChange(event: Event) {
+	async function handleImageChange(event: Event) {
 		const target = event.target as HTMLInputElement;
-		const file = target.files?.[0];
-		if (file) {
+		const picked = target.files?.[0];
+		if (picked) {
+			// Copy the photo into memory now. On Android the picked File is a live
+			// handle to the gallery entry; if the gallery/camera app touches it
+			// before submit, Chrome aborts the upload (ERR_UPLOAD_FILE_CHANGED) and
+			// fetch throws a bare "Failed to fetch".
+			let file: File;
+			try {
+				file = new File([await picked.arrayBuffer()], picked.name, { type: picked.type });
+			} catch (error) {
+				console.error('Could not read selected image:', error);
+				toast.error('Could not read this photo. Please pick it again.');
+				target.value = '';
+				return;
+			}
+
 			// Validate file type
 			if (!allowedImageTypes.includes(file.type)) {
 				toast.error('Please upload a valid image file (JPG, PNG, WebP, GIF, BMP, TIFF, SVG)');
@@ -314,7 +328,8 @@
 				return;
 			}
 
-			formData.projectImage = file;
+			// Downscale now too, so the in-memory copy stays small.
+			formData.projectImage = await downscaleImage(file);
 
 			// Create image preview
 			const reader = new FileReader();
@@ -400,7 +415,7 @@
 			formDataToSend.append('business_slug', businessSlug);
 
 			if (formData.projectImage) {
-				formDataToSend.append('projectImage', await downscaleImage(formData.projectImage));
+				formDataToSend.append('projectImage', formData.projectImage);
 			}
 
 			if (isEditing && project) {
@@ -440,10 +455,14 @@
 			}
 		} catch (error) {
 			console.error(isEditing ? 'Error updating project:' : 'Error posting project:', error);
+			// fetch throws a TypeError ("Failed to fetch") when the request never
+			// gets a response — network drop or an unreadable file.
 			errorMessage =
-				error instanceof Error
-					? error.message
-					: `An error occurred while ${isEditing ? 'updating' : 'posting'} the project`;
+				error instanceof TypeError
+					? 'Upload failed. Check your internet connection, pick the photo again, and retry.'
+					: error instanceof Error
+						? error.message
+						: `An error occurred while ${isEditing ? 'updating' : 'posting'} the project`;
 			toast.error(errorMessage);
 			isSubmitting = false;
 		}
