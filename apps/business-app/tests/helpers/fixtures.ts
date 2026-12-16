@@ -27,7 +27,7 @@ export async function resetDatabase(): Promise<void> {
 			business_profiles, business_accounts,
 			legal_acceptances, legal_policies,
 			projects, project_management, pincode_mapping,
-			rate_limits, sv_user, geo_locations
+			rate_limits, sv_user, geo_locations, design_leads
 		RESTART IDENTITY CASCADE
 	`);
 }

@@ -135,9 +135,14 @@ const POST_BASELINE_MIGRATIONS = [
 	// One row per magic link sent to a business. A new table, so it is not in
 	// the baseline until the baseline is regenerated.
 	'088-business-magic-links.sql',
+	// /solar-design form leads. A new table, so it is not in the baseline until
+	// the baseline is regenerated.
+	'089-design-leads.sql',
 	// The one person behind each business account. A new table, so it is not
 	// in the baseline until the baseline is regenerated.
-	'090-business-contact-persons.sql'
+	'090-business-contact-persons.sql',
+	// design_leads qualifying-answer columns. Needs 089 above.
+	'091-design-leads-qualify.sql'
 ];
 
 // The baseline is the *end state*; the files above are *history*. Where a
