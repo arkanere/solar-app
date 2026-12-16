@@ -5,7 +5,7 @@
 // same columns the /solar-design/start form fills.
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
-export const GRAPH_VERSION = 'v24.0';
+export const GRAPH_VERSION = 'v27.0';
 
 export interface GraphLead {
 	id: string;
