@@ -101,6 +101,43 @@ describe('POST /api/metaLeadWebhook', () => {
 		]);
 	});
 
+	it('saves the answers of the design-team form', async () => {
+		const lead = {
+			...GRAPH_LEAD,
+			field_data: [
+				{ name: 'what_are_you_looking_for?', values: ['a_design_team_for_my_projects'] },
+				{ name: 'what_is_the_size_of_your_next_project?', values: ['50_–_250_kw'] },
+				{ name: 'who_makes_your_designs_today?', values: ['freelancer_or_agency'] },
+				{ name: 'what_is_the_best_time_to_call_you?', values: ['morning'] },
+				{ name: 'full_name', values: ['Priya Sharma'] },
+				{ name: 'phone_number', values: ['+919876543210'] },
+				{ name: 'company_name', values: ['Sun EPC Pvt Ltd'] },
+				{ name: 'state', values: ['Maharashtra'] }
+			]
+		};
+		const res = await POST({ request: webhookRequest(payload()), fetch: graphFetch(lead) } as any);
+
+		expect(res.status).toBe(200);
+		const { rows } = await pool.query(
+			`SELECT name, company, phone, state, looking_for, typical_size, current_designer,
+				best_call_time, role, projects_last_year FROM design_leads`
+		);
+		expect(rows).toEqual([
+			{
+				name: 'Priya Sharma',
+				company: 'Sun EPC Pvt Ltd',
+				phone: '9876543210',
+				state: 'Maharashtra',
+				looking_for: 'a design team for my projects',
+				typical_size: '50 – 250 kw',
+				current_designer: 'freelancer or agency',
+				best_call_time: 'morning',
+				role: null,
+				projects_last_year: null
+			}
+		]);
+	});
+
 	it('does not save the same lead twice when Meta retries', async () => {
 		await POST({ request: webhookRequest(payload()), fetch: graphFetch() } as any);
 		const fetchImpl = graphFetch();

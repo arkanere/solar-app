@@ -142,7 +142,13 @@ const POST_BASELINE_MIGRATIONS = [
 	// in the baseline until the baseline is regenerated.
 	'090-business-contact-persons.sql',
 	// design_leads qualifying-answer columns. Needs 089 above.
-	'091-design-leads-qualify.sql'
+	'091-design-leads-qualify.sql',
+	// design_leads stage and Meta columns, written only by the admin app. Here
+	// because 093 replaces the CHECK it adds.
+	'092-design-leads-stage.sql',
+	// design_leads answers from the second Instant Form, and the admin app's call
+	// notes.
+	'093-design-leads-calls.sql'
 ];
 
 // The baseline is the *end state*; the files above are *history*. Where a

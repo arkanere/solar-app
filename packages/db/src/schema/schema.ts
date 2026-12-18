@@ -395,9 +395,21 @@ export const designLeads = pgTable("design_leads", {
 	projectsLastYear: text("projects_last_year"),
 	typicalSize: text("typical_size"),
 	websiteOrGst: text("website_or_gst"),
+	stage: text(),
+	qualifiedAt: timestamp("qualified_at", { withTimezone: true, mode: 'string' }),
+	convertedAt: timestamp("converted_at", { withTimezone: true, mode: 'string' }),
+	metaReceivedSentAt: timestamp("meta_received_sent_at", { withTimezone: true, mode: 'string' }),
+	metaQualifiedSentAt: timestamp("meta_qualified_sent_at", { withTimezone: true, mode: 'string' }),
+	metaConvertedSentAt: timestamp("meta_converted_sent_at", { withTimezone: true, mode: 'string' }),
+	lookingFor: text("looking_for"),
+	currentDesigner: text("current_designer"),
+	bestCallTime: text("best_call_time"),
+	callNotes: text("call_notes"),
+	callBackOn: date("call_back_on"),
 }, (table) => [
 	index("design_leads_created_at_idx").using("btree", table.createdAt.desc().nullsFirst().op("timestamptz_ops")),
 	index("design_leads_phone_idx").using("btree", table.phone.asc().nullsLast().op("text_ops")),
+	check("design_leads_stage_check", sql`stage = ANY (ARRAY['no_answer'::text, 'qualified'::text, 'converted'::text, 'not_a_fit'::text])`),
 ]);
 
 export const solarBrands = pgTable("solar_brands", {
