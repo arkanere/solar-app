@@ -66,7 +66,7 @@ export function UnsubscribeForm({ email }: { email: string }) {
       >
         <p className="font-semibold text-ink">You have been unsubscribed</p>
         <p className="mt-sm">
-          We have removed <strong className="font-semibold text-ink">{email}</strong> from our email
+          We have removed <strong className="ph-mask font-semibold text-ink">{email}</strong> from our email
           list. You will not receive any more mail from us at that address.
         </p>
       </div>

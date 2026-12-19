@@ -78,7 +78,8 @@ export default function ChatbotPopup({ messages, setMessages, onClose }: Props) 
       }}
       aria-label="Solar Expert Agent chat"
       // `m-auto` restores the centring that Tailwind's preflight strips from <dialog>.
-      className="m-auto h-[85vh] w-[90%] max-w-4xl overflow-hidden rounded-lg bg-surface text-ink shadow-overlay transition-[opacity,translate] duration-(--duration-slow) ease-(--ease-standard) backdrop:bg-ink/50 starting:translate-y-lg starting:opacity-0"
+      // `ph-mask` hides the chat text in PostHog recordings.
+      className="ph-mask m-auto h-[85vh] w-[90%] max-w-4xl overflow-hidden rounded-lg bg-surface text-ink shadow-overlay transition-[opacity,translate] duration-(--duration-slow) ease-(--ease-standard) backdrop:bg-ink/50 starting:translate-y-lg starting:opacity-0"
     >
       <div className="flex h-full flex-col">
         <header className="flex items-center justify-between border-b border-line px-md py-sm">

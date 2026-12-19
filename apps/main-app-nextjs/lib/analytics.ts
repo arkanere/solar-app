@@ -19,6 +19,16 @@ declare global {
 /** Where the old consent banner stored the visitor's choice. */
 const CONSENT_KEY = 'analytics_consent';
 
+/**
+ * Hides the private values our own pages carry in their address: the lead key
+ * on /thank-you, the token on /confirm-request, the email on /unsubscribe.
+ * PostHog and Umami addresses go through this before they are sent. GA builds
+ * its own, so it stays off those pages instead.
+ */
+export function hideKeys(text: string): string {
+  return text.replace(/([?&](?:ref|token|unsubscribe)=)[^&#\s"]+/g, '$1hidden');
+}
+
 let posthog: PostHog | null = null;
 let loaded = false;
 
@@ -34,12 +44,24 @@ export function capture(event: string, properties?: Record<string, unknown>) {
   posthog?.capture(event, properties);
 }
 
-/** PostHog pageview. A no-op until PostHog has loaded. */
+/** A client navigation. A no-op until the trackers have loaded. GA counts its own page views. */
 export function capturePageview() {
+  if (loaded) loadGoogleAnalytics();
   posthog?.capture('$pageview', { $current_url: window.location.href });
 }
 
+const hasKey = () => hideKeys(window.location.href) !== window.location.href;
+
 function loadGoogleAnalytics() {
+  if (window.gtag || hasKey()) return;
+
+  // Back to a page with a key: start that page again, without GA.
+  window.addEventListener('popstate', () => {
+    if (!hasKey()) return;
+    Object.assign(window, { [`ga-disable-${GA_ID}`]: true });
+    window.location.reload();
+  });
+
   const script = document.createElement('script');
   script.async = true;
   script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
@@ -52,7 +74,7 @@ function loadGoogleAnalytics() {
     window.dataLayer!.push(arguments);
   };
   window.gtag('js', new Date());
-  window.gtag('config', GA_ID);
+  window.gtag('config', GA_ID, { page_referrer: hideKeys(document.referrer) });
 }
 
 async function loadPosthog() {
@@ -64,7 +86,17 @@ async function loadPosthog() {
     capture_pageview: false, // manual — `Analytics` sends one per navigation
     capture_pageleave: true,
     session_recording: {
-      maskAllInputs: true // the lead form takes phone, email and location
+      maskAllInputs: true, // the lead form takes phone, email and location
+      maskCapturedNetworkRequestFn: (request) => ({ ...request, name: hideKeys(request.name) })
+    },
+    before_send: (event) => {
+      if (!event) return event;
+      for (const bag of [event.properties, event.$set, event.$set_once]) {
+        for (const key in bag) {
+          if (typeof bag[key] === 'string') bag[key] = hideKeys(bag[key]);
+        }
+      }
+      return event;
     },
     autocapture: true,
     person_profiles: 'identified_only'

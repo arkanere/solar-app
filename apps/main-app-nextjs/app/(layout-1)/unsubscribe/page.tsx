@@ -67,7 +67,7 @@ export default async function Page({
             <>
               <p className="font-serif text-prose text-ink-muted">
                 Please confirm that you want to unsubscribe{' '}
-                <strong className="font-semibold text-ink">{email}</strong> from our email list.
+                <strong className="ph-mask font-semibold text-ink">{email}</strong> from our email list.
               </p>
               <UnsubscribeForm email={email} />
             </>

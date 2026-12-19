@@ -73,7 +73,7 @@ export default async function Page({
               <h1 className="text-2xl leading-tight">Confirm your request</h1>
               <p className="text-ink-muted">{lead.comment}</p>
               <form action={confirm}>
-                <input type="hidden" name="token" value={token} />
+                <input type="hidden" name="token" value={token} className="ph-no-capture" />
                 <button type="submit" className="btn btn-primary">
                   Confirm my request
                 </button>

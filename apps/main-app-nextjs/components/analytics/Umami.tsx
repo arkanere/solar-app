@@ -10,16 +10,29 @@
  */
 import Script from 'next/script';
 import { useEffect } from 'react';
+import { hideKeys } from '@/lib/analytics';
+
+type UmamiPayload = { url?: string; referrer?: string };
 
 declare global {
   interface Window {
     umami?: { track: (event: string) => void };
+    umamiBeforeSend?: (type: string, payload: UmamiPayload) => UmamiPayload;
   }
 }
 
 const ENGAGED_MS = 10_000;
 
 export function Umami() {
+  useEffect(() => {
+    // Set before the script loads; it looks this up by the name given below.
+    window.umamiBeforeSend = (_type, payload) => ({
+      ...payload,
+      url: payload.url && hideKeys(payload.url),
+      referrer: payload.referrer && hideKeys(payload.referrer)
+    });
+  }, []);
+
   useEffect(() => {
     let visibleMs = 0;
     let hadInteraction = false;
@@ -64,6 +77,7 @@ export function Umami() {
     <Script
       src="https://cloud.umami.is/script.js"
       data-website-id="d592f22f-fdfe-470a-9cd7-fc46022d46ec"
+      data-before-send="umamiBeforeSend"
       strategy="afterInteractive"
     />
   );
