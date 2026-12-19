@@ -6,8 +6,8 @@
  * trap and the inert page come from the browser. It renders in the top layer,
  * which is what keeps it above the CallSafe widget without a z-index race.
  *
- * Open state lives in ChatDock, the only place that knows both triggers. This
- * component is mounted only while the chat is open and just reports closes.
+ * Open state lives in ChatDock. This component is mounted only while the chat
+ * is open and just reports closes.
  *
  * Two things native <dialog> does not do, added by hand: page scroll lock,
  * and closing on a backdrop click.
