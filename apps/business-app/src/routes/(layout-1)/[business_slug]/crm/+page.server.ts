@@ -3,7 +3,8 @@ import { db } from '$lib/server/db';
 import { IN_LEAD_SELECTION } from '$lib/server/unifiedRead';
 import { businessAccounts, businessProfiles, leaddata, leaddataClaimrequests } from '@solar/db/schema';
 import { accountOfProfile, businessInCountry } from '$lib/server/writeTargets';
-import { and, desc, eq, gte, inArray, like, ne, not, or, sql } from 'drizzle-orm';
+import { and, desc, eq, exists, gte, inArray, isNotNull, like, ne, not, or, sql } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 
 export const prerender = false;
 
@@ -42,6 +43,16 @@ interface PageData {
 	leadClaims?: number[];
 	errorMessage?: string;
 }
+
+// The bill stays on the original lead. A claimed copy only points at it, and
+// api/leadBill opens it.
+const original = alias(leaddata, 'original');
+const hasBill = exists(
+	db
+		.select({ one: sql`1` })
+		.from(original)
+		.where(and(eq(original.id, leaddata.originalId), isNotNull(original.billCloudinaryPublicId)))
+).mapWith(Boolean);
 
 export const load: PageServerLoad<PageData> = async ({ params, parent }) => {
 	const { business_slug } = params;
@@ -150,7 +161,7 @@ export const load: PageServerLoad<PageData> = async ({ params, parent }) => {
 
 		// ✅ Fetch non-exclusive claimed leads for main business and all branches
 		const nonExclusiveClaimedLeads = (await db
-			.select(IN_LEAD_SELECTION)
+			.select({ ...IN_LEAD_SELECTION, has_bill: hasBill })
 			.from(leaddata)
 			.where(
 				and(

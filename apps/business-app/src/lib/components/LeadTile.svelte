@@ -186,6 +186,12 @@
 						<a href="mailto:{lead.email}" class="font-medium text-foreground hover:underline truncate">{lead.email}</a>
 					</div>
 				{/if}
+				{#if lead.has_bill}
+					<div class="flex items-center gap-2 text-sm">
+						<span class="font-semibold text-muted-foreground">Electricity bill:</span>
+						<a href="/api/leadBill?lead_id={lead.id}" target="_blank" rel="noopener" class="font-medium text-foreground hover:underline">Open bill</a>
+					</div>
+				{/if}
 			{/if}
 
 			<!-- Customer Comment -->

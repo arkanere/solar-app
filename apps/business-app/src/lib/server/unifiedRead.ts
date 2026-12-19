@@ -39,6 +39,9 @@ export const US_BUSINESS_COLUMNS = `
 
 import { businessProfiles, leaddata } from '@solar/db/schema';
 
+// This goes to the installer's browser, also for leads they have not claimed. So
+// it has no bill columns, and no reference_uuid: that is the key to the
+// customer's thank-you page, which shows the full phone number and the bill.
 export const IN_LEAD_SELECTION = {
 	id: leaddata.id,
 	name: leaddata.name,
@@ -61,14 +64,9 @@ export const IN_LEAD_SELECTION = {
 	business_id: leaddata.businessId,
 	email_invite_count: leaddata.emailInviteCount,
 	sv_comment_for_businesses: leaddata.svCommentForBusinesses,
-	reference_uuid: leaddata.referenceUuid,
 	business_notes: leaddata.businessNotes,
 	state: leaddata.level1,
 	qualification_score: leaddata.qualificationScore,
-	bill_url: leaddata.billUrl,
-	bill_cloudinary_public_id: leaddata.billCloudinaryPublicId,
-	bill_format: leaddata.billFormat,
-	bill_uploaded_at: leaddata.billUploadedAt,
 	marketing_consent: leaddata.marketingConsent
 };
 

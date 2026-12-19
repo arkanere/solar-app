@@ -118,6 +118,13 @@
 					<dd class="text-foreground break-all">{lead.email}</dd>
 				{/if}
 
+				{#if lead.has_bill}
+					<dt class="text-muted-foreground">Electricity bill</dt>
+					<dd class="text-foreground">
+						<a href="/api/leadBill?lead_id={lead.id}" target="_blank" rel="noopener" class="underline">Open bill</a>
+					</dd>
+				{/if}
+
 				<dt class="text-muted-foreground">Location</dt>
 				<dd class="text-foreground">{lead.pin_code}{lead.district ? ` (${lead.district})` : ''}</dd>
 
