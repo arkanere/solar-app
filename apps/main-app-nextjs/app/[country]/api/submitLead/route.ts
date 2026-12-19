@@ -1,12 +1,8 @@
 /**
  * POST /{cc}/api/submitLead.
  *
- * Both countries post here. The SvelteKit form sends IN cross-origin to
- * user-app (user.solarvipani.com/in/api/submitLead) and only non-IN here;
- * decided 2026-09-18 that this app posts local for both, so there is one code
- * path and no dependency on another app's Access-Control-Allow-Origin
- * allowlist. The row it writes is the same row either way — user-app's handler
- * also inserts `leaddata` with country_code 'in'.
+ * US only. India uses the project form (`startProject`, `requestQuotes`), which
+ * tests each lead. A lead from here would skip those tests, so IN gets a 410.
  *
  * Validation is `@solar/validation`'s `leadSchema`, the canonical rule set,
  * reached through `parseBody`. This endpoint briefly used the form's own
@@ -45,6 +41,12 @@ export async function POST(
   const { country: code } = await params;
   if (!isCountry(code)) {
     return Response.json({ success: false, error: 'Unknown country' }, { status: 404 });
+  }
+  if (code === 'in') {
+    return Response.json(
+      { success: false, error: 'This form has moved to /in/get-quotes' },
+      { status: 410 }
+    );
   }
   const country = getCountry(code);
 

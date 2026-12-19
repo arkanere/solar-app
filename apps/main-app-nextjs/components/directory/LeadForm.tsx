@@ -4,13 +4,8 @@
 /**
  * The lead form. geo-listing.md §5 section 7, §11 ("client leaf").
  *
- * It posts to this app's own
- * `/{cc}/api/submitLead` for BOTH countries. The SvelteKit original sends IN
- * cross-origin to https://user.solarvipani.com/in/api/submitLead and only
- * non-IN to the local endpoint; that split is not carried across, so there is
- * one code path here and no dependency on another app's
- * Access-Control-Allow-Origin allowlist. The row written is the same either
- * way — both handlers insert `leaddata` with country_code 'in'.
+ * US only: it posts to `/{cc}/api/submitLead`, which refuses India. India uses
+ * `ProjectForm`.
  *
  * Two rules this form is built around, both learned the hard way:
  *

@@ -106,7 +106,7 @@ node scripts/generate-test-baseline.mjs
 | `tests/setup/`        | Global setup, and stand-ins for `$lib/server/db` and the `$env` modules |
 | `tests/helpers/`      | Row builders and request/cookie construction                        |
 | `tests/auth/`         | `RateLimiter`, `TokenManager`, `LoginTracker`, `PasswordManager`     |
-| `tests/leads/`        | `submitLead`, `claimLead`, `updateLeadByBusiness`                     |
+| `tests/leads/`        | `claimLead`, `updateLeadByBusiness`                                   |
 
 Note that `tests/` lives inside `apps/business-app/`, apart from the shared
 `tests/schema/` baseline at the repository root.
