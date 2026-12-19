@@ -51,7 +51,12 @@ export async function parseBody<T extends z.ZodType>(
 		return { ok: false, error: 'Request body must be valid JSON', fields: {} };
 	}
 
-	const parsed = schema.safeParse(body);
+	return parse(schema, body);
+}
+
+/** Validate a value that did not arrive as a plain JSON body. */
+export function parse<T extends z.ZodType>(schema: T, value: unknown): ParseResult<z.output<T>> {
+	const parsed = schema.safeParse(value);
 	return parsed.success ? { ok: true, data: parsed.data } : failure(parsed.error);
 }
 

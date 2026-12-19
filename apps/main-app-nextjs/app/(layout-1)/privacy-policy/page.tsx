@@ -108,14 +108,15 @@ export default function Page() {
                 pumps, also the pump size, water source, borewell depth and electricity at the farm
               </li>
               <li>
-                The location of the property, when you request quotes: the address you type, or
-                your device&rsquo;s location if you allow it. We read the device location once, and
-                only when you press the button
+                The location of the property, when you request quotes: the Google Maps link you
+                paste, or your device&rsquo;s location if you allow it. We read the device location
+                once, and only when you press the button
               </li>
               <li>Your IP address when you submit a form, to limit spam and misuse</li>
               <li>
-                Your electricity bill, if you choose to upload one, so installers can prepare an
-                accurate quote
+                Your electricity bill, when you request quotes for a home, society or business, so
+                we can check your request and installers can prepare an accurate quote. A bill
+                usually shows your name, address and consumer number
               </li>
               <li>
                 Limited technical and usage data (e.g. pages visited) where you have consented to
@@ -148,7 +149,7 @@ export default function Page() {
 
           <Clause n={4} title="Data Sharing and Disclosure">
             <p>
-              When you consent, we share your contact details with one or more solar installers in
+              When you consent, we share your contact details and electricity bill with one or more solar installers in
               your area so that they can follow up on your inquiry. These installers are{' '}
               <Ink>independent Data Fiduciaries (controllers) in their own right</Ink>, not our
               processors. This means that once your details are transferred to an installer, the
@@ -158,9 +159,10 @@ export default function Page() {
               and deleting them on request — before they are permitted to receive any lead.
             </p>
             <p className="mt-sm">
-              Installers also receive a summary of your project details. We do not share with them
-              the address or device location that you give us when you request quotes. An installer
-              who needs it will ask you.
+              Installers also receive a summary of your project details. An installer who accepts
+              your request can also open your electricity bill, with the name, address and consumer
+              number on it. We do not share the Google Maps link or device location that you give us
+              when you request quotes.
             </p>
             <p className="mt-sm">
               We do not sell your personal data, and we do not share it with any third party other

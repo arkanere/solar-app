@@ -11,6 +11,14 @@ export const PUMP_HPS = ['1', '2', '3', '5', '7.5', '10', 'not_sure'] as const;
 export const WATER_SOURCES = ['borewell', 'open_well', 'canal_or_river', 'pond', 'other'] as const;
 export const INSTALL_TIMES = ['within_1_month', '1_to_3_months', 'later', 'not_sure'] as const;
 
+const MAPS_LINK =
+	/https:\/\/(?:maps\.app\.goo\.gl\/|goo\.gl\/maps\/|(?:www\.)?google\.(?:com|co\.in)\/maps[/?@]|maps\.google\.(?:com|co\.in)\/)[^\s<>"']+/i;
+
+/** The Google Maps link in a text, or null. The app's Share button adds the place name. */
+export function googleMapsLink(text: string | null): string | null {
+	return text ? (MAPS_LINK.exec(text)?.[0] ?? null) : null;
+}
+
 /** Rupees a month. */
 export const MIN_MONTHLY_BILL = 1000;
 
@@ -28,7 +36,9 @@ export interface LeadTestInput {
 	installWhen: string | null;
 	latitude: number | null;
 	longitude: number | null;
+	/** A Google Maps link. Leads from before 2026-12-20 can have a typed address, which fails. */
 	siteAddress: string | null;
+	billCloudinaryPublicId: string | null;
 }
 
 /** Each one completes "We have not sent it to installers, because ...". */
@@ -38,7 +48,8 @@ export const LEAD_TEST_REASONS = {
 	owner: 'only the owner of the property or land can request quotes',
 	committee: 'only a flat owner or a member of the society committee can request quotes',
 	roof: 'you need permission to use the roof',
-	location: 'we do not have the location of the property',
+	location: 'we do not have the map location of the property',
+	bill_photo: 'we do not have your electricity bill',
 	bill: `solar is usually not worth the cost for a bill below ₹${MIN_MONTHLY_BILL.toLocaleString('en-IN')} a month`,
 	water: 'we need the water source or the borewell depth',
 	pump: 'we need the pump HP, or "not sure"',
@@ -65,14 +76,15 @@ export function passesLeadTests(lead: LeadTestInput): {
 	}
 	if (lead.propertyType === 'flat' && !lead.hasRoofPermission) failures.push('roof');
 	const hasPoint = lead.latitude !== null && lead.longitude !== null;
-	if (!hasPoint && !lead.siteAddress) failures.push('location');
+	if (!hasPoint && !googleMapsLink(lead.siteAddress)) failures.push('location');
 
 	// 3. Worth installing
 	if (lead.propertyType === 'pump') {
 		if (!lead.waterSource && lead.borewellDepthFt === null) failures.push('water');
 		if (!lead.pumpHp) failures.push('pump');
-	} else if ((lead.monthlyBill ?? 0) < MIN_MONTHLY_BILL) {
-		failures.push('bill');
+	} else {
+		if ((lead.monthlyBill ?? 0) < MIN_MONTHLY_BILL) failures.push('bill');
+		if (!lead.billCloudinaryPublicId) failures.push('bill_photo');
 	}
 
 	// 4. Wants it now

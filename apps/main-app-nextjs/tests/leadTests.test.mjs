@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { passesLeadTests, requestQuotesSchema, startProjectSchema } from '@solar/validation';
+import { googleMapsLink, passesLeadTests, requestQuotesSchema } from '@solar/validation';
 
 const home = {
   phone: '9876543210',
@@ -15,12 +15,14 @@ const home = {
   installWhen: 'within_1_month',
   latitude: 18.52,
   longitude: 73.85,
-  siteAddress: null
+  siteAddress: null,
+  billCloudinaryPublicId: 'electricity-bills/abc'
 };
 const pump = {
   ...home,
   propertyType: 'pump',
   monthlyBill: null,
+  billCloudinaryPublicId: null,
   pumpHp: '5',
   waterSource: 'borewell'
 };
@@ -46,8 +48,42 @@ test('can install: the right person, and a location', () => {
   assert.deepEqual(failures({ ...home, ownership: 'committee' }), ['owner']);
   assert.deepEqual(failures({ ...home, propertyType: 'society' }), ['committee']);
   assert.deepEqual(failures({ ...home, latitude: null }), ['location']);
-  const typed = { ...home, latitude: null, longitude: null, siteAddress: '12 MG Road' };
-  assert.deepEqual(failures(typed), []);
+  const away = { ...home, latitude: null, longitude: null };
+  assert.deepEqual(failures({ ...away, siteAddress: 'https://maps.app.goo.gl/aB3' }), []);
+  assert.deepEqual(failures({ ...away, siteAddress: '12 MG Road' }), ['location']);
+});
+
+test('the electricity bill is a must, except for pumps', () => {
+  for (const propertyType of ['home', 'business']) {
+    const lead = { ...home, propertyType, billCloudinaryPublicId: null };
+    assert.deepEqual(failures(lead), ['bill_photo']);
+  }
+});
+
+test('only Google Maps links count as a location', () => {
+  for (const link of [
+    'https://maps.app.goo.gl/aB3',
+    'https://goo.gl/maps/aB3',
+    'https://www.google.com/maps/place/Pune/@18.5,73.8,15z',
+    'https://www.google.com/maps?q=18.5,73.8',
+    'https://google.co.in/maps/@18.5,73.8,15z',
+    'https://maps.google.com/?q=18.5,73.8'
+  ]) {
+    assert.equal(googleMapsLink(link), link);
+    assert.equal(googleMapsLink(`My house\n${link} `), link);
+  }
+  for (const text of [
+    null,
+    '',
+    '12 MG Road',
+    'https://maps.app.goo.gl/',
+    'https://www.google.com/search?q=pune',
+    'https://www.google.com.evil.test/maps/x',
+    'https://evil.test/maps.app.goo.gl/x',
+    'javascript:alert(1)'
+  ]) {
+    assert.equal(googleMapsLink(text), null, text);
+  }
 });
 
 test('a flat owner passes only with permission to use the roof', () => {
@@ -77,7 +113,7 @@ test('wants it now: within 3 months', () => {
   }
 });
 
-test('startProject accepts a weak lead but not a malformed one', () => {
+test('requestQuotes accepts a weak lead but not a malformed one', () => {
   const body = {
     property_type: 'home',
     name: 'Asha',
@@ -88,9 +124,11 @@ test('startProject accepts a weak lead but not a malformed one', () => {
     install_when: 'later',
     marketing_consent: true,
     monthly_bill: 300,
-    system_kw: 1
+    system_kw: 1,
+    latitude: 18.5,
+    longitude: 73.8
   };
-  const ok = (change) => startProjectSchema.safeParse({ ...body, ...change }).success;
+  const ok = (change) => requestQuotesSchema.safeParse({ ...body, ...change }).success;
   assert.ok(ok({}));
   assert.ok(!ok({ phone: '+919876543210' }));
   assert.ok(!ok({ email: '' }));
@@ -101,14 +139,8 @@ test('startProject accepts a weak lead but not a malformed one', () => {
   assert.ok(ok({ property_type: 'flat', has_roof_permission: false }));
   assert.ok(!ok({ property_type: 'pump' }));
   assert.ok(ok({ property_type: 'pump', pump_hp: 'not_sure', farm_has_grid: false }));
-});
-
-test('requestQuotes needs a full point or an address', () => {
-  const reference_uuid = '3f0a1c52-7f4e-4b8e-9d55-0f6b0c7f1a11';
-  const ok = (rest) => requestQuotesSchema.safeParse({ reference_uuid, ...rest }).success;
-  assert.ok(ok({ latitude: 18.5, longitude: 73.8 }));
-  assert.ok(ok({ site_address: '12 MG Road' }));
-  assert.ok(!ok({}));
-  assert.ok(!ok({ latitude: 18.5 }));
-  assert.ok(!ok({ site_address: '   ' }));
+  // A full point or a Google Maps link.
+  assert.ok(!ok({ latitude: null }));
+  assert.ok(!ok({ latitude: null, maps_link: '12 MG Road' }));
+  assert.ok(ok({ latitude: null, longitude: null, maps_link: 'https://maps.app.goo.gl/aB3' }));
 });

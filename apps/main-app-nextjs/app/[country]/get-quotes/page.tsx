@@ -63,7 +63,7 @@ const FAQS_IN: FaqEntry[] = [
   {
     question: 'Where can I get a solar quotation online in India?',
     answer:
-      'You can get a free solar quotation online at Solar Vipani. Answer a few questions on this page to see an estimate of the cost. Then request quotes and confirm by email. Our team reviews your request and shares it with solar installers near you. There is no obligation.'
+      'You can get a free solar quotation online at Solar Vipani. Answer a few questions on this page to see an estimate of the cost. Then add your latest electricity bill and the map location, and confirm by email. Our team reviews your request and shares it with solar installers near you. There is no obligation.'
   },
   {
     question: 'Is the online solar quotation free?',
@@ -84,7 +84,7 @@ const STEPS = [
   },
   {
     title: 'Request quotes and confirm',
-    body: 'Click the link in our email. Our team then reviews your request and shares it with installers.'
+    body: 'Add a photo of your latest electricity bill and the map location of the property. Then click the link in our email. Our team reviews your request and shares it with installers.'
   },
   {
     title: 'Compare and choose',

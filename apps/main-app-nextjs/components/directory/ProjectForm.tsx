@@ -5,9 +5,8 @@
  * The India project form: one question per screen, then an estimate, then the
  * contact details. US keeps `LeadForm`.
  *
- * It saves twice. `startProject` saves the answers when the customer keeps the
- * estimate; `requestQuotes` adds the location and sends the confirm email. There
- * is no way back past the first save, because that would save a second lead.
+ * It saves once, at the end. The electricity bill (not for pumps) and the map
+ * location are required, and nothing is stored without them.
  *
  * The checks here only stop a wrong entry early. The server validates again and
  * decides whether the lead passes.
@@ -18,6 +17,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { RangeField } from '@/components/tools/Field';
 import { BreakdownRow } from '@/components/tools/Panel';
 import { capture } from '@/lib/analytics';
+import { BILL_TYPES, MAX_BILL_BYTES } from '@/lib/bill';
 import { PUMP_PRICING } from '@/lib/directory/pricing';
 import {
   centralSubsidy,
@@ -31,7 +31,8 @@ import {
 /** The calculator's default tariff, Rs per unit. */
 const RATE_PER_UNIT = 8;
 
-const BILL_UPLOAD_URL = 'https://user.solarvipani.com/thank-you?ref=';
+/** Metres. A computer often knows only the city, and that is no use to us. */
+const MAX_LOCATION_ERROR = 500;
 
 type Step =
   | 'type'
@@ -47,6 +48,7 @@ type Step =
   | 'estimate'
   | 'contact'
   | 'check_phone'
+  | 'bill_photo'
   | 'location'
   | 'done';
 
@@ -69,7 +71,8 @@ type Answers = {
   consent: boolean;
   latitude?: number;
   longitude?: number;
-  address: string;
+  mapsLink: string;
+  billFile?: File;
 };
 
 const EMPTY: Answers = {
@@ -81,7 +84,7 @@ const EMPTY: Answers = {
   phone: '',
   email: '',
   consent: false,
-  address: ''
+  mapsLink: ''
 };
 
 /** A flat owner buys their own system, so the server treats it as its own type. */
@@ -104,6 +107,7 @@ function stepsFor(a: Answers): Step[] {
     'estimate',
     'contact',
     'check_phone',
+    ...(a.type === 'pump' ? [] : (['bill_photo'] as const)),
     'location',
     'done'
   ];
@@ -125,6 +129,25 @@ function sizeRange(bill: number) {
     : { suggested, max, step: 0.1 };
 }
 
+/**
+ * Makes a photo small enough to send, and keeps it readable. Drawing it again
+ * also drops the photo's hidden data. A PDF goes as it is.
+ */
+async function prepareBill(file: File): Promise<File> {
+  if (file.type === 'application/pdf') return file;
+  const photo = await createImageBitmap(file);
+  const scale = Math.min(1, 2400 / Math.max(photo.width, photo.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(photo.width * scale);
+  canvas.height = Math.round(photo.height * scale);
+  canvas.getContext('2d')!.drawImage(photo, 0, 0, canvas.width, canvas.height);
+  const blob = await new Promise<Blob | null>((resolve) =>
+    canvas.toBlob(resolve, 'image/jpeg', 0.85)
+  );
+  if (!blob) throw new Error('The photo could not be read');
+  return new File([blob], 'bill.jpg', { type: 'image/jpeg' });
+}
+
 const FIELD =
   'w-full rounded-md border border-line-strong bg-surface px-sm py-xs text-base transition-colors duration-fast ease-standard placeholder:text-ink-subtle disabled:opacity-60';
 const CHOICE =
@@ -137,7 +160,6 @@ export function ProjectForm() {
   const [step, setStep] = useState<Step>('type');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const [reference, setReference] = useState('');
   const [result, setResult] = useState<{ passed: boolean; reasons: string[] } | null>(null);
 
   // A new screen replaces the old one, so focus moves to its question.
@@ -179,59 +201,9 @@ export function ProjectForm() {
     setStep(steps[index - 1]!);
   }
 
-  async function post(route: string, body: Record<string, unknown>) {
-    setBusy(true);
-    setError('');
-    try {
-      const response = await fetch(`/in/api/${route}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body)
-      });
-      const data = await response.json().catch(() => null);
-      if (response.ok && data?.success) return data;
-      setError(data?.error ?? 'Something went wrong. Please try again.');
-    } catch {
-      setError('We could not reach our server. Please check your connection and try again.');
-    } finally {
-      setBusy(false);
-    }
-    return null;
-  }
-
-  async function save() {
-    const type = propertyType(answers);
-    const data = await post('startProject', {
-      property_type: type,
-      name: answers.name,
-      phone,
-      email: answers.email.trim(),
-      postalCode: answers.pincode,
-      ownership: answers.ownership,
-      install_when: answers.installWhen,
-      marketing_consent: answers.consent,
-      urlParam: pathname,
-      ...(isPump
-        ? {
-            pump_hp: answers.pumpHp,
-            water_source: answers.waterSource,
-            borewell_depth_ft: Number(digits(answers.borewellDepth)) || null,
-            farm_has_grid: answers.farmHasGrid
-          }
-        : {
-            monthly_bill: bill,
-            system_kw: answers.systemKw,
-            ...(type === 'flat' ? { has_roof_permission: answers.hasRoofPermission } : {})
-          })
-    });
-    if (!data) return;
-    setReference(data.reference_uuid);
-    next();
-  }
-
   function locate() {
     if (!navigator.geolocation) {
-      setError('This browser cannot share a location. Please type the address.');
+      setError('This browser cannot share a location. Please paste a Google Maps link.');
       return;
     }
     setBusy(true);
@@ -239,27 +211,86 @@ export function ProjectForm() {
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
         setBusy(false);
-        set({ latitude: coords.latitude, longitude: coords.longitude });
+        if (coords.accuracy > MAX_LOCATION_ERROR) {
+          setError('This device does not know its exact location. Please paste a Google Maps link.');
+        } else {
+          set({ latitude: coords.latitude, longitude: coords.longitude });
+        }
       },
       () => {
         setBusy(false);
-        setError('We could not get your location. Please type the address.');
+        setError('We could not get your location. Please paste a Google Maps link.');
       },
-      { timeout: 15_000 }
+      { enableHighAccuracy: true, timeout: 15_000 }
     );
   }
 
   async function request() {
-    const data = await post('requestQuotes', {
-      reference_uuid: reference,
-      latitude: answers.latitude,
-      longitude: answers.longitude,
-      site_address: answers.address
-    });
-    if (!data) return;
-    capture('quote_submitted', { source_url: pathname, passed: data.passed });
-    setResult({ passed: data.passed, reasons: data.reasons });
-    next();
+    const type = propertyType(answers);
+    const body = new FormData();
+    body.set(
+      'answers',
+      JSON.stringify({
+        property_type: type,
+        name: answers.name,
+        phone,
+        email: answers.email.trim(),
+        postalCode: answers.pincode,
+        ownership: answers.ownership,
+        install_when: answers.installWhen,
+        marketing_consent: answers.consent,
+        latitude: answers.latitude,
+        longitude: answers.longitude,
+        maps_link: answers.latitude === undefined ? answers.mapsLink : null,
+        urlParam: pathname,
+        ...(isPump
+          ? {
+              pump_hp: answers.pumpHp,
+              water_source: answers.waterSource,
+              borewell_depth_ft: Number(digits(answers.borewellDepth)) || null,
+              farm_has_grid: answers.farmHasGrid
+            }
+          : {
+              monthly_bill: bill,
+              system_kw: answers.systemKw,
+              ...(type === 'flat' ? { has_roof_permission: answers.hasRoofPermission } : {})
+            })
+      })
+    );
+    if (!isPump && answers.billFile) body.set('bill', answers.billFile);
+
+    setBusy(true);
+    setError('');
+    try {
+      const response = await fetch('/in/api/requestQuotes', { method: 'POST', body });
+      const data = await response.json().catch(() => null);
+      if (response.ok && data?.success) {
+        capture('quote_submitted', { source_url: pathname, passed: data.passed });
+        setResult({ passed: data.passed, reasons: data.reasons });
+        next();
+      } else {
+        setError(data?.error ?? 'Something went wrong. Please try again.');
+      }
+    } catch {
+      setError('We could not reach our server. Please check your connection and try again.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function chooseBill(file: File | undefined) {
+    if (!file) return;
+    setBusy(true);
+    set({ billFile: undefined });
+    try {
+      const billFile = await prepareBill(file);
+      if (billFile.size > MAX_BILL_BYTES) setError('This file is too big. Choose one below 4 MB.');
+      else set({ billFile });
+    } catch {
+      setError('We cannot open this file. Choose a JPG or PNG photo, or a PDF.');
+    } finally {
+      setBusy(false);
+    }
   }
 
   /** `choose` goes to the next screen at once: there is nothing else to fill in. */
@@ -495,15 +526,20 @@ export function ProjectForm() {
       body: (
         <div className="flex flex-col gap-md">
           {isPump ? pumpEstimate() : rooftopEstimate()}
+          <p className="text-sm text-ink-muted">
+            {isPump
+              ? 'To get quotes, you also need the map location of the farm.'
+              : 'To get quotes, you also need a photo of your latest electricity bill and the map location of the property.'}
+          </p>
           <button type="button" onClick={() => next()} className="btn btn-primary">
-            Save my estimate
+            Get quotes
           </button>
         </div>
       )
     }),
 
     contact: () => ({
-      title: 'Where should we send it?',
+      title: 'Who should installers contact?',
       body: form(
         () =>
           (!answers.name.trim() && 'Enter your name') ||
@@ -524,8 +560,9 @@ export function ProjectForm() {
               className="mt-2xs size-4 shrink-0 accent-[var(--color-action)]"
             />
             <span className="text-ink-muted">
-              I consent to Solar Vipani sharing my contact details with solar installers in my area
-              to follow up on my enquiry.
+              I consent to Solar Vipani sharing my contact details
+              {isPump ? '' : ' and electricity bill'} with solar installers in my area to follow up
+              on my enquiry.
             </span>
           </label>
         </>
@@ -540,10 +577,46 @@ export function ProjectForm() {
             +91 {phone.slice(0, 5)} {phone.slice(5)}
           </p>
           <p className="text-sm text-ink-muted">Installers call you on this number.</p>
-          <button type="button" disabled={busy} onClick={save} className="btn btn-primary">
-            {busy ? 'Please wait…' : 'Yes, save my estimate'}
+          <button type="button" onClick={() => next()} className="btn btn-primary">
+            Yes, it is correct
           </button>
         </div>
+      )
+    }),
+
+    bill_photo: () => ({
+      title:
+        answers.type === 'society' && answers.ownership !== 'owner'
+          ? 'Add the society’s latest electricity bill'
+          : 'Add your latest electricity bill',
+      body: form(
+        () => !answers.billFile && 'Add a photo or PDF of the bill',
+        () => next(),
+        'Continue',
+        <>
+          <p className="text-sm text-ink-muted">
+            Take a clear photo of the full first page. Only our team and the installers who accept
+            your request can see it.
+          </p>
+          <div>
+            <label htmlFor={`${formId}-bill-file`} className="block text-sm font-semibold">
+              Photo or PDF of the bill
+            </label>
+            <input
+              id={`${formId}-bill-file`}
+              type="file"
+              accept={BILL_TYPES.join(',')}
+              disabled={busy}
+              onChange={(e) => chooseBill(e.target.files?.[0])}
+              className={`${FIELD} mt-2xs`}
+            />
+          </div>
+          {answers.billFile ? (
+            <p role="status" className="text-sm font-semibold text-success">
+              Bill added.
+            </p>
+          ) : null}
+        </>
       )
     }),
 
@@ -552,19 +625,42 @@ export function ProjectForm() {
       body: form(
         () =>
           answers.latitude === undefined &&
-          !answers.address.trim() &&
-          'Share your location or type the address',
+          !/https:\/\/\S*(goo\.gl|google\.)\S+/i.test(answers.mapsLink) &&
+          (answers.mapsLink.trim()
+            ? 'This is not a Google Maps link. Copy it from the Share button in Google Maps'
+            : 'Share your location or paste a Google Maps link'),
         request,
         'Request quotes',
         <>
           <p className="text-sm text-ink-muted">
-            Your estimate is saved. To get quotes, tell us the location. We do not show it to
-            installers.
+            We check the roof or land on the map. We do not send this location to installers.
           </p>
           {answers.latitude === undefined ? (
-            <button type="button" disabled={busy} onClick={locate} className="btn btn-outline">
-              Use my current location
-            </button>
+            <>
+              <button type="button" disabled={busy} onClick={locate} className="btn btn-outline">
+                {isPump ? 'I am at the farm: use my location' : 'I am at the property: use my location'}
+              </button>
+              <div>
+                <label htmlFor={`${formId}-maps-link`} className="block text-sm font-semibold">
+                  Not there now? Paste a Google Maps link
+                </label>
+                <input
+                  id={`${formId}-maps-link`}
+                  type="text"
+                  inputMode="url"
+                  maxLength={2000}
+                  placeholder="https://maps.app.goo.gl/…"
+                  value={answers.mapsLink}
+                  disabled={busy}
+                  onChange={(e) => set({ mapsLink: e.target.value })}
+                  className={`${FIELD} mt-2xs`}
+                />
+                <p className="mt-2xs text-sm text-ink-muted">
+                  In Google Maps, press and hold on the {isPump ? 'farm' : 'property'}. Then press
+                  Share and copy the link.
+                </p>
+              </div>
+            </>
           ) : (
             <p role="status" className="text-sm font-semibold text-success">
               Location added.{' '}
@@ -577,29 +673,12 @@ export function ProjectForm() {
               </button>
             </p>
           )}
-          <div>
-            <label htmlFor={`${formId}-address`} className="block text-sm font-semibold">
-              {answers.latitude === undefined
-                ? 'Or type the address, if you are not there now'
-                : 'Address (optional)'}
-            </label>
-            <textarea
-              id={`${formId}-address`}
-              rows={3}
-              maxLength={500}
-              autoComplete="street-address"
-              value={answers.address}
-              disabled={busy}
-              onChange={(e) => set({ address: e.target.value })}
-              className={`${FIELD} mt-2xs resize-y`}
-            />
-          </div>
         </>
       )
     }),
 
     done: () => ({
-      title: result?.passed ? 'Check your email and confirm' : 'Your estimate is saved',
+      title: result?.passed ? 'Check your email and confirm' : 'Your request is saved',
       body: (
         <div className="flex flex-col gap-md text-ink-muted">
           {result?.passed ? (
@@ -610,12 +689,6 @@ export function ProjectForm() {
             </p>
           ) : (
             <p>We have not sent it to installers, because {result?.reasons.join(', and ')}.</p>
-          )}
-          {isPump ? null : (
-            <p>
-              Optional: <a href={`${BILL_UPLOAD_URL}${reference}`}>upload your electricity bill</a>.
-              {result?.passed ? ' It helps installers give a better quote.' : null}
-            </p>
           )}
         </div>
       )
@@ -683,7 +756,7 @@ export function ProjectForm() {
   }
 
   const { title, body } = screens[step]();
-  const canGoBack = index > 0 && step !== 'location' && step !== 'done';
+  const canGoBack = index > 0 && step !== 'done';
 
   return (
     <div>

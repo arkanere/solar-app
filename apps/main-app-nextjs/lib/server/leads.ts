@@ -24,6 +24,14 @@ export type ProjectAnswers = Pick<
   | 'borewellDepthFt'
   | 'farmHasGrid'
   | 'installWhen'
+  | 'latitude'
+  | 'longitude'
+  | 'siteAddress'
+  | 'billUrl'
+  | 'billCloudinaryPublicId'
+  | 'billFormat'
+  | 'quoteRequestedAt'
+  | 'passedTests'
 >;
 
 export type LeadPayload = {

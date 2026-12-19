@@ -1,7 +1,7 @@
 /**
  * POST /{cc}/api/submitLead.
  *
- * US only. India uses the project form (`startProject`, `requestQuotes`), which
+ * US only. India uses the project form (`requestQuotes`), which
  * tests each lead. A lead from here would skip those tests, so IN gets a 410.
  *
  * Validation is `@solar/validation`'s `leadSchema`, the canonical rule set,

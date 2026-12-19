@@ -21,7 +21,7 @@ import {
 	slug,
 	usZipCode
 } from './primitives';
-import { INSTALL_TIMES, OWNERSHIPS, PUMP_HPS, WATER_SOURCES } from './leadTests';
+import { googleMapsLink, INSTALL_TIMES, OWNERSHIPS, PUMP_HPS, WATER_SOURCES } from './leadTests';
 
 /* -------------------------------------------------------------------------
  * Public lead intake — main-app /[country]/api/submitLead
@@ -240,11 +240,13 @@ export const forgotPasswordSchema = z.object({
 });
 
 /* -------------------------------------------------------------------------
- * main-app /in/api/startProject and /in/api/requestQuotes
+ * main-app /in/api/requestQuotes
  *
- * These check that the answers are complete and well formed. Whether the lead
- * is good enough to list is passesLeadTests(), and a lead that is not good
- * enough is still saved. So a bill of ₹300 is valid here.
+ * This checks that the answers are complete and well formed, and that there is
+ * a map location. The bill file is checked by the route. Nothing is saved
+ * without both. Whether the lead is good enough to list is passesLeadTests(),
+ * and a lead that is not good enough is still saved. So a bill of ₹300 is valid
+ * here.
  * ---------------------------------------------------------------------- */
 
 const projectBase = {
@@ -256,6 +258,9 @@ const projectBase = {
 	install_when: z.enum(INSTALL_TIMES, 'Please say when you want to install'),
 	// Sharing with installers is the whole purpose, so there is no row without it.
 	marketing_consent: z.literal(true, 'Please agree to share your details with installers'),
+	latitude: blankToNull(z.number().min(-90).max(90)),
+	longitude: blankToNull(z.number().min(-180).max(180)),
+	maps_link: optionalText(2000).transform(googleMapsLink),
 	urlParam: optionalText(255)
 };
 
@@ -268,45 +273,37 @@ const rooftopAnswers = {
 	system_kw: z.number({ error: 'System size is required' }).min(1).max(100_000)
 };
 
-export const startProjectSchema = z.discriminatedUnion(
-	'property_type',
-	[
-		z.object({
-			...projectBase,
-			...rooftopAnswers,
-			property_type: z.enum(['home', 'society', 'business'])
-		}),
-		z.object({
-			...projectBase,
-			...rooftopAnswers,
-			property_type: z.literal('flat'),
-			has_roof_permission: z.boolean({ error: 'Please say if you can use the roof' })
-		}),
-		z.object({
-			...projectBase,
-			property_type: z.literal('pump'),
-			pump_hp: z.enum(PUMP_HPS, 'Please choose the pump HP, or "not sure"'),
-			water_source: blankToNull(z.enum(WATER_SOURCES)),
-			borewell_depth_ft: blankToNull(z.number().int().positive().max(5000)),
-			farm_has_grid: z.boolean({ error: 'Please say if the farm has electricity' })
-		})
-	],
-	'Please choose what the solar system is for'
-);
-
 export const requestQuotesSchema = z
-	.object({
-		reference_uuid: z.uuid('Invalid reference'),
-		latitude: blankToNull(z.number().min(-90).max(90)),
-		longitude: blankToNull(z.number().min(-180).max(180)),
-		site_address: optionalText(500)
-	})
-	.refine((v) => (v.latitude !== null && v.longitude !== null) || v.site_address !== null, {
-		path: ['site_address'],
-		error: 'Please share your location or type the address'
+	.discriminatedUnion(
+		'property_type',
+		[
+			z.object({
+				...projectBase,
+				...rooftopAnswers,
+				property_type: z.enum(['home', 'society', 'business'])
+			}),
+			z.object({
+				...projectBase,
+				...rooftopAnswers,
+				property_type: z.literal('flat'),
+				has_roof_permission: z.boolean({ error: 'Please say if you can use the roof' })
+			}),
+			z.object({
+				...projectBase,
+				property_type: z.literal('pump'),
+				pump_hp: z.enum(PUMP_HPS, 'Please choose the pump HP, or "not sure"'),
+				water_source: blankToNull(z.enum(WATER_SOURCES)),
+				borewell_depth_ft: blankToNull(z.number().int().positive().max(5000)),
+				farm_has_grid: z.boolean({ error: 'Please say if the farm has electricity' })
+			})
+		],
+		'Please choose what the solar system is for'
+	)
+	.refine((v) => (v.latitude !== null && v.longitude !== null) || v.maps_link !== null, {
+		path: ['maps_link'],
+		error: 'Please share your location or paste a Google Maps link'
 	});
 
-export type StartProjectInput = z.output<typeof startProjectSchema>;
 export type RequestQuotesInput = z.output<typeof requestQuotesSchema>;
 export type LeadInput = z.output<ReturnType<typeof leadSchema>>;
 export type SaveProposalInput = z.output<typeof saveProposalSchema>;

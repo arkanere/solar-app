@@ -1,19 +1,19 @@
 /**
- * The India project form: save the answers, request quotes, confirm by email.
+ * The India project form: save the request with the bill, then confirm by email.
  *
  * Nothing here sets `category`. Admin lists a lead by hand; the server only
  * records whether it passed the tests (`passesLeadTests`).
  */
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { eq, sql } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import { leaddata } from '@solar/db/schema';
 import {
   passesLeadTests,
   type LeadTestFailure,
-  type RequestQuotesInput,
-  type StartProjectInput
+  type RequestQuotesInput
 } from '@solar/validation';
 import { BASE_URL } from '@/lib/directory/structuredData';
+import { deleteBill, uploadBill } from '@/lib/server/billStorage';
 import { db } from '@/lib/server/db';
 import { insertLead } from '@/lib/server/leads';
 import { sendConfirmRequestEmail } from '@/lib/server/confirmRequestEmail';
@@ -41,7 +41,7 @@ const TIME_LABELS = {
 };
 
 /** One line for `comment`, which is what installers and admin already read. */
-export function projectSummary(data: StartProjectInput): string {
+export function projectSummary(data: RequestQuotesInput): string {
   const parts: string[] = [TYPE_LABELS[data.property_type]];
 
   if (data.property_type === 'pump') {
@@ -60,95 +60,86 @@ export function projectSummary(data: StartProjectInput): string {
   return parts.join(', ');
 }
 
-export async function startProject(data: StartProjectInput): Promise<string> {
-  const lead = await insertLead('in', {
-    name: data.name,
-    phone: data.phone,
-    postalCode: data.postalCode,
-    type: TYPE_LABELS[data.property_type],
-    comment: projectSummary(data),
-    urlParams: data.urlParam,
-    email: data.email,
-    marketingConsent: data.marketing_consent,
-    answers: {
-      propertyType: data.property_type,
-      ownership: data.ownership,
-      installWhen: data.install_when,
-      ...(data.property_type === 'pump'
-        ? {
-            pumpHp: data.pump_hp,
-            waterSource: data.water_source,
-            borewellDepthFt: data.borewell_depth_ft,
-            farmHasGrid: data.farm_has_grid
-          }
-        : {
-            monthlyBill: data.monthly_bill,
-            systemKw: String(data.system_kw),
-            hasRoofPermission: data.property_type === 'flat' ? data.has_roof_permission : null
-          })
-    }
-  });
-  return lead.referenceUuid!;
-}
-
 /**
- * Saves the location and, when the lead passes every test except the email one,
- * sends the confirm email. Returns null for an unknown reference.
+ * Saves the request and the bill, and sends the confirm email when the lead
+ * passes every test except the email one. A lead that already fails gets no
+ * email: there is nothing to confirm. Returns the failures.
  *
- * A lead that already fails gets no email: there is nothing to confirm.
- * `quote_requested_at` is set only after the email is sent, so if the email
- * fails the customer can press the button again.
+ * If the save or the email fails, the lead and the bill are deleted again, so
+ * the customer can press the button a second time without a second lead.
  */
 export async function requestQuotes(
-  data: RequestQuotesInput
-): Promise<{ failures: LeadTestFailure[] } | null> {
-  const [lead] = await db
-    .select()
-    .from(leaddata)
-    .where(eq(leaddata.referenceUuid, data.reference_uuid))
-    .limit(1);
-  // No property type: the row came from another form.
-  if (!lead?.propertyType || !lead.email) return null;
+  data: RequestQuotesInput,
+  billFile: File | null
+): Promise<LeadTestFailure[]> {
+  const isPump = data.property_type === 'pump';
+  const bill = billFile ? await uploadBill(billFile) : null;
 
-  // Already requested. The first answer stands, and no second email goes out.
-  if (lead.quoteRequestedAt) return { failures: failuresBeforeEmail(lead) };
-
-  const location = {
+  const answers = {
+    propertyType: data.property_type,
+    ownership: data.ownership,
+    installWhen: data.install_when,
+    hasRoofPermission: data.property_type === 'flat' ? data.has_roof_permission : null,
+    monthlyBill: isPump ? null : data.monthly_bill,
+    systemKw: isPump ? null : String(data.system_kw),
+    pumpHp: isPump ? data.pump_hp : null,
+    waterSource: isPump ? data.water_source : null,
+    borewellDepthFt: isPump ? data.borewell_depth_ft : null,
+    farmHasGrid: isPump ? data.farm_has_grid : null,
     latitude: data.latitude,
     longitude: data.longitude,
-    siteAddress: data.site_address
+    siteAddress: data.maps_link,
+    billUrl: bill?.billUrl ?? null,
+    billCloudinaryPublicId: bill?.billCloudinaryPublicId ?? null,
+    billFormat: bill?.billFormat ?? null
   };
-  const failures = failuresBeforeEmail({ ...lead, ...location });
-  await db.update(leaddata).set(location).where(eq(leaddata.id, lead.id));
+  const failures = passesLeadTests({
+    ...answers,
+    phone: data.phone,
+    emailConfirmedAt: null
+  }).failures.filter((failure) => failure !== 'email');
 
-  if (failures.length === 0) {
-    await sendConfirmRequestEmail({
-      name: lead.name,
-      email: lead.email,
-      summary: lead.comment ?? '',
-      confirmUrl: `${BASE_URL}/in/confirm-request?token=${confirmToken(lead.id)}`
+  const summary = projectSummary(data);
+  let leadId: number | null = null;
+  try {
+    const lead = await insertLead('in', {
+      name: data.name,
+      phone: data.phone,
+      postalCode: data.postalCode,
+      type: TYPE_LABELS[data.property_type],
+      comment: summary,
+      urlParams: data.urlParam,
+      email: data.email,
+      marketingConsent: data.marketing_consent,
+      answers: {
+        ...answers,
+        quoteRequestedAt: new Date().toISOString(),
+        // Null until the customer confirms by email.
+        passedTests: failures.length > 0 ? false : null
+      }
     });
+    leadId = lead.sourceId;
+
+    if (failures.length === 0) {
+      await sendConfirmRequestEmail({
+        name: data.name,
+        email: data.email,
+        summary,
+        confirmUrl: `${BASE_URL}/in/confirm-request?token=${confirmToken(leadId)}`
+      });
+    }
+  } catch (error) {
+    if (leadId !== null) await db.delete(leaddata).where(eq(leaddata.id, leadId));
+    if (bill) await deleteBill(bill.billCloudinaryPublicId);
+    throw error;
   }
-
-  await db
-    .update(leaddata)
-    .set({
-      quoteRequestedAt: sql`now()`,
-      // Left alone otherwise: the customer may have confirmed already.
-      ...(failures.length > 0 ? { passedTests: false } : {})
-    })
-    .where(eq(leaddata.id, lead.id));
-  return { failures };
-}
-
-function failuresBeforeEmail(lead: typeof leaddata.$inferSelect): LeadTestFailure[] {
-  return passesLeadTests(lead).failures.filter((failure) => failure !== 'email');
+  return failures;
 }
 
 /**
  * `{lead id}.{signature}`. It goes only in the email, so holding one proves the
- * customer can read that inbox. `reference_uuid` cannot do this job because the
- * browser that filled in the form already has it.
+ * customer can read that inbox. `reference_uuid` cannot do this job because it is
+ * also the key to the customer's thank-you page.
  */
 function sign(leadId: number): Buffer {
   const secret = process.env.INTERNAL_API_SECRET;

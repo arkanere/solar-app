@@ -25,7 +25,7 @@
  *        column's rhythm depends on every row being the same square whether it
  *        holds a photo or initials.
  */
-const CLOUD = 'djiuiq129';
+export const CLOUD = 'djiuiq129';
 
 /** Cloudinary aspect ratios, in Cloudinary's own `ar_` syntax. */
 export type Ratio = '4:3' | '1:1';
