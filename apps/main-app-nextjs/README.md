@@ -68,7 +68,7 @@ Every file has a header that says more than this table.
 | `lib/tools/` | The calculators' shared maths. |
 | `lib/countries/` | The per-country gate. Labels and features are data. |
 | `lib/metadata.ts`, `lib/sitemap.ts` | The one metadata builder; the XML sitemaps. |
-| `lib/analytics.ts`, `lib/track.ts` | GA and PostHog behind consent; `trackAttrs` for clicks on server-rendered links. |
+| `lib/analytics.ts`, `lib/track.ts` | GA and PostHog; `trackAttrs` for clicks on server-rendered links. |
 | `lib/chat/`, `components/chat/` | The chatbot. `ChatDock.tsx` is the entry point. |
 | `middleware.ts` | The legacy 301s. |
 | `components/chrome/` | Read `Chrome.tsx` first. |

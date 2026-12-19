@@ -2,8 +2,7 @@
 'use client';
 
 /**
- * Umami, on every page. Cookieless, so it loads without consent — unlike the
- * trackers behind the consent banner.
+ * Umami, on every page. Cookieless.
  *
  * Also fires `engaged` once: 10 seconds of visible time plus one scroll,
  * mousemove or touch. Same rule as the SvelteKit app, so the numbers stay

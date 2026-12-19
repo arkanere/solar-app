@@ -77,7 +77,7 @@ Both portals are **passwordless** — customers and installers sign in via email
 
 Handling homeowner contact details and electricity bills means PII discipline is built into the product, not bolted on:
 
-- **Consent** capture on analytics (PostHog) and lead submission, with public **DSAR routes** (`/in/data-access`, `/in/data-deletion`) for access and erasure requests.
+- **Consent** capture on lead submission, with public **DSAR routes** (`/in/data-access`, `/in/data-deletion`) for access and erasure requests.
 - **Bill uploads are private** Cloudinary assets, not public URLs.
 - **6-month retention purge**: an external Cronicle job POSTs to `/api/cron/purge-old-leads` with a bearer secret. Only *unclaimed* leads are purged — claimed leads belong to the installer actively working them. The endpoint returns the Cloudinary IDs of deleted leads' bills and removes those files too, with an extended function `maxDuration` as headroom for batches with many attachments. Retention is enforced by machinery, not policy documents.
 

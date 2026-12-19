@@ -50,9 +50,10 @@ const SUB_PROCESSORS = [
   },
   {
     name: 'PostHog',
-    purpose: 'Website analytics (only with your consent)',
+    purpose: 'Website analytics and recordings of visits',
     data: 'Usage / device data'
   },
+  { name: 'Google Analytics', purpose: 'Website analytics', data: 'Usage / device data' },
   { name: 'OpenAI', purpose: 'Powers our support chatbot', data: 'Chatbot messages' },
   { name: 'Vercel', purpose: 'Website hosting & infrastructure', data: 'All data in transit' }
 ];
@@ -119,8 +120,8 @@ export default function Page() {
                 usually shows your name, address and consumer number
               </li>
               <li>
-                Limited technical and usage data (e.g. pages visited) where you have consented to
-                analytics cookies
+                Technical and usage data: pages visited, clicks, and recordings of your visit
+                (see Section 8)
               </li>
               <li>Messages you send to our chatbot</li>
             </ul>
@@ -161,8 +162,8 @@ export default function Page() {
             <p className="mt-sm">
               Installers also receive a summary of your project details. An installer who accepts
               your request can also open your electricity bill, with the name, address and consumer
-              number on it. We do not share the Google Maps link or device location that you give us
-              when you request quotes.
+              number on it. We do not give installers the Google Maps link or device
+              location that you share with us when you request quotes.
             </p>
             <p className="mt-sm">
               We do not sell your personal data, and we do not share it with any third party other
@@ -247,10 +248,13 @@ export default function Page() {
 
           <Clause n={8} title="Cookies and Analytics">
             <p>
-              We do not load any analytics or tracking cookies until you give consent through the
-              cookie banner shown on your first visit. If you decline, no analytics scripts are
-              loaded. You can change your choice at any time by clearing your browser storage for
-              this site.
+              We use PostHog and Google Analytics to understand how visitors use our website and to
+              improve it. They load by default on every visit and store cookies or similar data in
+              your browser. PostHog may also record your visit: the pages you see, your clicks and
+              scrolling. What you type in our forms is hidden in these recordings. You can stop
+              this by blocking cookies and scripts in your browser settings. If you declined
+              analytics cookies on our earlier cookie banner, we do not load these tools in that
+              browser.
             </p>
           </Clause>
 

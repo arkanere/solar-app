@@ -40,7 +40,7 @@ These cannot be tested on `*.vercel.app`: FastAPI's CORS allows only
   spoken replies, and one real lead from the chat card.
 - One real lead from a district page: the row lands and Brevo sends the
   confirmation email.
-- CallSafe and Umami load; PostHog custom events arrive after Accept.
+- CallSafe and Umami load; PostHog custom events arrive.
 
 ## Decisions to make
 

@@ -3,8 +3,7 @@
  * onClick, so it spreads `trackAttrs(...)` onto the element instead, and the
  * one document click listener in components/analytics/Analytics.tsx sends it.
  *
- * `data-track` is the PostHog event, gated on consent like PostHog itself.
- * `data-umami` is the Umami event, which is cookieless and not gated.
+ * `data-track` is the PostHog event. `data-umami` is the Umami event.
  */
 export function trackAttrs(
   event: string,

@@ -573,7 +573,7 @@ export function ProjectForm() {
       title: 'Is this number correct?',
       body: (
         <div className="flex flex-col gap-md">
-          <p className="text-xl font-semibold tabular-nums">
+          <p className="ph-mask text-xl font-semibold tabular-nums">
             +91 {phone.slice(0, 5)} {phone.slice(5)}
           </p>
           <p className="text-sm text-ink-muted">Installers call you on this number.</p>
@@ -683,7 +683,7 @@ export function ProjectForm() {
         <div className="flex flex-col gap-md text-ink-muted">
           {result?.passed ? (
             <p>
-              We sent an email to <strong className="font-semibold text-ink">{answers.email}</strong>
+              We sent an email to <strong className="ph-mask font-semibold text-ink">{answers.email}</strong>
               . Click “Confirm my request” in it. Then our team reviews your request and shares it
               with installers.
             </p>

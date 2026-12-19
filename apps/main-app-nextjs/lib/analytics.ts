@@ -1,15 +1,11 @@
 /**
- * GA and PostHog — the trackers behind the consent banner. Client-only.
+ * GA and PostHog. Client-only. They load for everyone, without a banner,
+ * except a visitor who pressed Decline on the old consent banner. The privacy
+ * policy (section 8) describes this; keep the two in step.
  *
- * `loadAnalytics` is the one entry point, and it refuses without consent. The
- * banner calls it on Accept; `Analytics` calls it on a later visit by someone
- * who already accepted. Umami and CallSafe load separately and are not gated.
- *
- * posthog-js is ~195KB, so it is a dynamic import: nobody who declines, and
- * no first paint, pays for it.
+ * posthog-js is ~195KB, so it is a dynamic import: no first paint pays for it.
  */
 import type { PostHog } from 'posthog-js';
-import { getConsent } from '@/lib/consent';
 
 const GA_ID = 'G-BXXPPJ3LK8';
 
@@ -20,17 +16,20 @@ declare global {
   }
 }
 
+/** Where the old consent banner stored the visitor's choice. */
+const CONSENT_KEY = 'analytics_consent';
+
 let posthog: PostHog | null = null;
 let loaded = false;
 
 export function loadAnalytics() {
-  if (loaded || getConsent() !== 'accepted') return;
+  if (loaded || window.localStorage.getItem(CONSENT_KEY) === 'declined') return;
   loaded = true;
   loadGoogleAnalytics();
   void loadPosthog();
 }
 
-/** A PostHog custom event. A no-op until PostHog has loaded, so without consent. */
+/** A PostHog custom event. A no-op until PostHog has loaded. */
 export function capture(event: string, properties?: Record<string, unknown>) {
   posthog?.capture(event, properties);
 }
@@ -65,8 +64,7 @@ async function loadPosthog() {
     capture_pageview: false, // manual — `Analytics` sends one per navigation
     capture_pageleave: true,
     session_recording: {
-      maskAllInputs: false,
-      maskInputOptions: { password: true }
+      maskAllInputs: true // the lead form takes phone, email and location
     },
     autocapture: true,
     person_profiles: 'identified_only'

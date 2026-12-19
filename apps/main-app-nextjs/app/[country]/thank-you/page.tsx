@@ -92,8 +92,9 @@ function formatSubmitted(value: string | null, locale: string): string | null {
 
 function Receipt({ lead, locale }: { lead: LeadReceipt; locale: string }) {
   const submitted = formatSubmitted(lead.submittedAt, locale);
+  // `ph-mask` hides this text in PostHog recordings.
   return (
-    <dl className="rounded-lg border border-line bg-surface p-lg">
+    <dl className="ph-mask rounded-lg border border-line bg-surface p-lg">
       <Row label="Name" value={lead.name} />
       <Row label="Phone" value={lead.phone} />
       <Row label="Email" value={lead.email || 'Not provided'} />

@@ -182,7 +182,8 @@ export function LeadForm({
     return (
       <div role="status" className="rounded-md border border-line bg-surface-sunken p-md">
         <p className="text-base font-semibold">Your request is in.</p>
-        <p className="mt-xs text-sm text-ink-muted">
+        {/* `ph-mask` hides the email in PostHog recordings. */}
+        <p className="ph-mask mt-xs text-sm text-ink-muted">
           Installers who cover your area will call you on the number you gave. Keep an eye on your
           phone over the next couple of working days.
           {values.email ? ` A confirmation is on its way to ${values.email}.` : ''}
