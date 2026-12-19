@@ -148,7 +148,10 @@ const POST_BASELINE_MIGRATIONS = [
 	'092-design-leads-stage.sql',
 	// design_leads answers from the second Instant Form, and the admin app's call
 	// notes.
-	'093-design-leads-calls.sql'
+	'093-design-leads-calls.sql',
+	// leaddata's lead quality answers. Not in the baseline until the baseline is
+	// regenerated; every leaddata insert names these columns.
+	'094-lead-quality.sql'
 ];
 
 // The baseline is the *end state*; the files above are *history*. Where a

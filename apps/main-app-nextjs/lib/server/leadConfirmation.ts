@@ -35,7 +35,7 @@ const ADMIN_EMAIL = 'admin@solarvipani.com';
    oklch(47.5% 0.155 240), resolved to sRGB. Mail clients have no token layer
    and many strip <style>, so an inline hex is the only way to colour a link in
    an email. Re-run `npm run check:contrast` if the token moves: 6.33:1 on white. */
-const LINK_COLOUR = '#0062a9';
+export const LINK_COLOUR = '#0062a9';
 
 export type LeadConfirmation = {
   name: string;
@@ -51,7 +51,7 @@ export type LeadConfirmationResult = {
   isExclusiveLead: boolean;
 };
 
-function escapeHtml(value: string): string {
+export function escapeHtml(value: string): string {
   return value
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')

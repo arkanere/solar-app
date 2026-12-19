@@ -75,6 +75,7 @@ These exist and are database-backed, but are not advertised.
 | `/{cc}/solar-panel-installer-directory/{city}` | US legacy shim |
 | `/authors/{slug}` | `authors` — in the generator, 0 rows live |
 | `/unsubscribe` | the email opt-out — reached only from a mailed link, `noindex` |
+| `/in/confirm-request` | confirms a project form request — reached only from a mailed link, `noindex`, IN only |
 
 > `/unsubscribe` was `/{cc}/unsubscribe` in SvelteKit and **moved to the root on
 > 2026-09-21**: nothing on it is country-specific and the `unsubscribe` table has no

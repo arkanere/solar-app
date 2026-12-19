@@ -63,32 +63,32 @@ const FAQS_IN: FaqEntry[] = [
   {
     question: 'Where can I get a solar quotation online in India?',
     answer:
-      'You can get a free solar quotation online at Solar Vipani. Fill the inquiry form on this page with your location and energy requirements, and you will receive competitive quotations from 2-3 verified solar installers near you — entirely online, with no obligation.'
+      'You can get a free solar quotation online at Solar Vipani. Answer a few questions on this page to see an estimate of the cost. Then request quotes and confirm by email. Our team reviews your request and shares it with solar installers near you. There is no obligation.'
   },
   {
     question: 'Is the online solar quotation free?',
     answer:
-      'Yes. Requesting a solar quotation online through Solar Vipani is completely free. You only deal with verified installers, compare their quotations, and decide if you want to proceed — there is no charge for the quotes.'
+      'Yes. Requesting a solar quotation online through Solar Vipani is completely free. There is no charge for the estimate or for the quotes, and you decide if you want to proceed.'
   },
   {
     question: 'How long does it take to receive my solar quotation?',
     answer:
-      'After you submit the form online, you typically receive 2-3 competitive quotations from verified installers within 24 hours.'
+      'You see an estimate at once. Quotes come from installers after you confirm your request by email and our team reviews it. The time and the number of quotes depend on the installers in your area.'
   }
 ];
 
 const STEPS = [
   {
-    title: 'Fill the form',
-    body: 'Share your location and what you need. It takes less than a minute.'
+    title: 'See your estimate',
+    body: 'Answer a few questions to see the cost, and the subsidy for homes.'
   },
   {
-    title: 'Receive 2–3 quotations',
-    body: 'Verified installers who cover your area quote for the work, usually within 24 hours.'
+    title: 'Request quotes and confirm',
+    body: 'Click the link in our email. Our team then reviews your request and shares it with installers.'
   },
   {
     title: 'Compare and choose',
-    body: 'Compare prices, equipment and reviews, then pick the installer that suits you.'
+    body: 'Installers who are interested contact you. Compare prices, equipment and reviews, then pick the one that suits you.'
   }
 ];
 
@@ -107,7 +107,7 @@ export async function generateMetadata({
 
   return pageMetadata({
     title: 'Get a Free Solar Quotation Online',
-    description: `Get a free solar quotation online from verified solar panel installers in ${config.name}. Compare 2-3 competitive quotations on price, services and reviews. ${installerCount}+ installers, ${projectsCompleted}+ completed projects.`,
+    description: `See your solar cost and subsidy, then request a free solar quotation online from solar panel installers in ${config.name}. ${installerCount}+ installers, ${projectsCompleted}+ completed projects.`,
     path: `/${country}/get-quotes`,
     locale: config.locale,
     imageAlt: `Get free solar quotes in ${config.name}`
@@ -132,8 +132,8 @@ export default async function Page({ params }: { params: Promise<{ country: stri
           <header>
             <h1 className="text-2xl leading-tight">Get a free solar quotation online</h1>
             <p className="mt-sm text-ink-muted">
-              Tell us what you need once. Verified installers who cover your area come back with
-              2–3 competitive quotations, usually within 24 hours. No cost, no obligation.
+              Answer a few questions to see your cost. Then request quotes from installers who cover
+              your area. No cost, no obligation.
             </p>
           </header>
         </Stack>

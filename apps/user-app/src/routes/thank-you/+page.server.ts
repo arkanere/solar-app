@@ -24,6 +24,11 @@ interface CustomerDetails {
 	 * derives it for the confirmation email — keep the two in step.
 	 */
 	isExclusiveLead: boolean;
+	/**
+	 * Where a main-app project form lead stands. Null for every other lead:
+	 * those go to installers with no tests and no email confirmation.
+	 */
+	projectStatus: 'not_sent' | 'confirm_email' | 'confirmed' | null;
 }
 
 const EXCLUSIVE_LEAD_URL = /\/(?:solar-panel-installer|installer)\//;
@@ -53,7 +58,11 @@ const LEAD_SELECTION = {
 	created_at: sql<Date | null>`${schema.leaddata.createdAt}`,
 	isvisible: schema.leaddata.isvisible,
 	bill_cloudinary_public_id: schema.leaddata.billCloudinaryPublicId,
-	bill_format: schema.leaddata.billFormat
+	bill_format: schema.leaddata.billFormat,
+	property_type: schema.leaddata.propertyType,
+	quote_requested_at: schema.leaddata.quoteRequestedAt,
+	email_confirmed_at: schema.leaddata.emailConfirmedAt,
+	passed_tests: schema.leaddata.passedTests
 };
 
 // Same reasoning as sendLeadSubmissionConfirmation's copy: `businessname` is
@@ -99,7 +108,14 @@ export const load: PageServerLoad = async ({ url }) => {
 					submittedAt: lead.created_at,
 					billUrl: getSignedBillUrl(lead.bill_cloudinary_public_id, lead.bill_format),
 					billFormat: lead.bill_format,
-					isExclusiveLead: EXCLUSIVE_LEAD_URL.test(lead.urlparams ?? '')
+					isExclusiveLead: EXCLUSIVE_LEAD_URL.test(lead.urlparams ?? ''),
+					projectStatus: !lead.property_type
+						? null
+						: lead.passed_tests === false || !lead.quote_requested_at
+							? 'not_sent'
+							: lead.email_confirmed_at
+								? 'confirmed'
+								: 'confirm_email'
 				};
 			}
 		} catch (err) {

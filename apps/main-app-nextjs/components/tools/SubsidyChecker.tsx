@@ -5,7 +5,7 @@
  * The subsidy checker's interactive half. Ported from
  * apps/main-app/src/routes/(layout-1)/tools/subsidy-checker/+page.svelte.
  *
- * It shares the slab table and the cost ladder with the solar calculator;
+ * It shares the slab table and the system cost with the solar calculator;
  * both now come from lib/tools/estimate.ts, where that file explains why two
  * copies of a published money figure was worth removing.
  *
@@ -26,7 +26,7 @@ import { BreakdownRow, Panel, ToolLinks } from './Panel';
 import { RangeField, SelectField } from './Field';
 import type { DistrictOption } from '@/lib/tools/data';
 import { geoUrl } from '@/lib/directory/urls';
-import { centralSubsidy, grossCost, rupees } from '@/lib/tools/estimate';
+import { centralSubsidy, costRange, rupees, rupeesRange } from '@/lib/tools/estimate';
 
 const CONNECTION_TYPES = [
   { value: 'residential', label: 'Residential' },
@@ -59,7 +59,8 @@ export function SubsidyChecker({
 
   const eligible = connectionType === 'residential' && gridConnection === 'yes';
   const subsidy = centralSubsidy(systemSizeKw, eligible);
-  const cost = grossCost(systemSizeKw);
+  const cost = costRange(systemSizeKw);
+  const netCost = { low: cost.low - subsidy, high: cost.high - subsidy };
 
   const check = () => {
     setRevealed(true);
@@ -67,7 +68,7 @@ export function SubsidyChecker({
       system_size_kw: systemSizeKw,
       eligible,
       subsidy_amount: subsidy,
-      net_cost: cost - subsidy,
+      net_cost: (netCost.low + netCost.high) / 2,
       state
     });
   };
@@ -181,7 +182,7 @@ export function SubsidyChecker({
                 "Rs 1.6 Lakh" minus "Rs 78,000" leaving "Rs 87,000" — three
                 numbers that visibly do not add up. A breakdown's whole job is
                 that the reader can check the subtraction. */}
-            <BreakdownRow label="Estimated System Cost" value={rupees(cost)} />
+            <BreakdownRow label="Estimated System Cost" value={rupeesRange(cost)} />
             <BreakdownRow
               label="Central Subsidy (PM Surya Ghar)"
               value={subsidy > 0 ? `- ${rupees(subsidy)}` : 'Not applicable'}
@@ -189,7 +190,7 @@ export function SubsidyChecker({
             />
             <BreakdownRow
               label="Net Cost (after subsidy)"
-              value={rupees(cost - subsidy)}
+              value={rupeesRange(netCost)}
               tone="total"
             />
           </dl>

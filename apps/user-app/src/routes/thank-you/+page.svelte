@@ -134,7 +134,17 @@
 	<section class="mt-10">
 		<h2 class="mb-2 text-lg font-semibold text-foreground">Next Steps</h2>
 		<p class="text-sm text-foreground-secondary">
-			{#if installers.length > 0}
+			{#if customerDetails?.projectStatus === 'not_sent'}
+				Your details are saved. We have not sent them to installers.
+				{#if installers.length > 0}
+					You can still call the installers above.
+				{/if}
+			{:else if customerDetails?.projectStatus === 'confirm_email'}
+				Click "Confirm my request" in the email we sent you. Then our team reviews your request and
+				shares it with installers.
+			{:else if customerDetails?.projectStatus === 'confirmed'}
+				Your request is confirmed. Our team reviews it and shares it with installers.
+			{:else if installers.length > 0}
 				One of our verified solar installers in your area will reach out to you shortly. If you'd
 				like to talk to someone right away, you can directly call the installers using the above
 				contact details.

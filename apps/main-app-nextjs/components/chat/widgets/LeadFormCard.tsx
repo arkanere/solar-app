@@ -6,9 +6,12 @@
  * The payload carries a title, a description, and a prefill map built from
  * what the conversation already established.
  *
+ * India gets a link to the project form instead, which is too long for a card.
+ *
  * The country comes from the URL, because the chat is on every page, prefixed
  * or not. An unprefixed page posts as IN, as SvelteKit did.
  */
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { LeadForm } from '@/components/directory/LeadForm';
 import { getCountry, isCountry } from '@/lib/countries';
@@ -17,6 +20,20 @@ import { WidgetShell, type ToolData } from './parts';
 export function LeadFormCard({ data }: { data: ToolData }) {
   const segment = usePathname().split('/')[1] ?? '';
   const country = getCountry(isCountry(segment) ? segment : 'in');
+
+  if (country.code === 'in') {
+    return (
+      <WidgetShell emoji="📝" title={data.title ?? 'Get Your Solar Consultation'}>
+        <p className="text-sm text-ink-muted">
+          Answer a few questions to see your solar cost and subsidy. Then you can request quotes
+          from installers.
+        </p>
+        <Link href="/in/get-quotes" className="btn btn-primary btn-sm mt-sm">
+          See my solar cost
+        </Link>
+      </WidgetShell>
+    );
+  }
 
   const p: ToolData = data.prefill ?? {};
   // pinCode is the backend's name for it; the form calls it postalCode.

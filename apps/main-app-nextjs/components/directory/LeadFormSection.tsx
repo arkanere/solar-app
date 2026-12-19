@@ -12,6 +12,8 @@
  * than carried across dead; the city leaf can reintroduce it if it turns out
  * to need one, which is where that branch is actually live.
  *
+ * India gets `ProjectForm`, the US keeps `LeadForm`.
+ *
  * Capped at the narrow measure for the reason SoleInstaller is: at the full
  * content width the fields stretch to 1152px, which is unreadable as a form
  * and unbuildable as a scan. The lint rule allows a bare `max-w-*` for exactly
@@ -20,6 +22,7 @@
  */
 import type { CountryConfig } from '@/lib/countries';
 import { LeadForm } from './LeadForm';
+import { ProjectForm } from './ProjectForm';
 
 export function LeadFormSection({
   country,
@@ -28,6 +31,21 @@ export function LeadFormSection({
   country: CountryConfig;
   place: string;
 }) {
+  if (country.code === 'in') {
+    return (
+      <div className="max-w-narrow rounded-lg border border-line bg-surface p-lg">
+        <h2 className="text-xl">See your solar cost and subsidy</h2>
+        <p className="mt-sm text-ink-muted">
+          Answer a few questions to get an estimate. Then you can request quotes from installers in{' '}
+          {place}. It is free.
+        </p>
+        <div className="mt-lg">
+          <ProjectForm />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-narrow rounded-lg border border-line bg-surface p-lg">
       <h2 className="text-xl">Get 2–3 free quotes in {place}</h2>

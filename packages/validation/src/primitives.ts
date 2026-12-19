@@ -80,6 +80,12 @@ export const phone = z
 
 export const optionalPhone = blankToNull(phone);
 
+/** Indian mobile — 10 digits starting 6 to 9, no country code. */
+export const inMobile = z
+	.string({ error: 'Phone number is required' })
+	.trim()
+	.regex(/^[6-9]\d{9}$/, 'Enter a 10-digit Indian mobile number');
+
 /** Indian PIN code — 6 digits. */
 export const inPincode = z
 	.string({ error: 'PIN code is required' })

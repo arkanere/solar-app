@@ -36,11 +36,13 @@ import { RangeField, SelectField } from './Field';
 import type { DistrictOption } from '@/lib/tools/data';
 import { geoUrl } from '@/lib/directory/urls';
 import {
-  PEAK_SUN_HOURS,
+  annualGeneration,
   centralSubsidy,
-  grossCost,
+  costRange,
   rupees,
-  rupeesShort
+  rupeesRange,
+  rupeesShort,
+  systemSizeFromBill
 } from '@/lib/tools/estimate';
 
 const SYSTEM_TYPES = [
@@ -68,30 +70,29 @@ export function SolarCalculator({
   const chosen = districts.find((d) => d.state === state && d.district === district);
 
   const monthlyUnits = Math.round(monthlyBill / ratePerUnit);
-  /**
-   * Units per day over peak sun hours is the system size. The floor of 1 kW
-   * is the original's and stays: below that the market does not sell a
-   * rooftop system, so an estimate for 0.4 kW would be a number no installer
-   * can quote against.
-   */
-  const systemSizeKw = Number(Math.max(1, monthlyUnits / 30 / PEAK_SUN_HOURS).toFixed(1));
+  const systemSizeKw = systemSizeFromBill(monthlyBill, ratePerUnit);
 
-  const gross = grossCost(systemSizeKw);
+  const gross = costRange(systemSizeKw);
   const subsidy = centralSubsidy(systemSizeKw, systemType === 'on-grid');
-  const netCost = gross - subsidy;
+  const netCost = { low: gross.low - subsidy, high: gross.high - subsidy };
+  const midNetCost = (netCost.low + netCost.high) / 2;
 
-  const annualGeneration = Math.round(systemSizeKw * PEAK_SUN_HOURS * 365);
-  const annualSavings = Math.round(annualGeneration * ratePerUnit);
-  const paybackYears = annualSavings > 0 ? Number((netCost / annualSavings).toFixed(1)) : 0;
-  const savings25Years = Math.round(annualSavings * 25 - netCost);
+  const annualUnits = annualGeneration(systemSizeKw);
+  const annualSavings = Math.round(annualUnits * ratePerUnit);
+  const paybackYears = (cost: number) =>
+    annualSavings > 0 ? Number((cost / annualSavings).toFixed(1)) : 0;
+  const savings25Years = {
+    low: Math.round(annualSavings * 25 - netCost.high),
+    high: Math.round(annualSavings * 25 - netCost.low)
+  };
 
   const calculate = () => {
     setRevealed(true);
     capture('solar_calculator_used', {
       monthly_bill: monthlyBill,
       system_size_kw: systemSizeKw,
-      net_cost: netCost,
-      payback_years: paybackYears,
+      net_cost: midNetCost,
+      payback_years: paybackYears(midNetCost),
       state,
       district
     });
@@ -165,16 +166,20 @@ export function SolarCalculator({
             <StatTile icon={Sun} value={`${systemSizeKw} kW`} label="System Size" />
             <StatTile
               icon={IndianRupee}
-              value={rupeesShort(netCost)}
+              value={rupeesRange(netCost, rupeesShort)}
               label="Net Cost (after subsidy)"
             />
             <StatTile icon={Zap} value={rupeesShort(annualSavings)} label="Annual Savings" />
-            <StatTile icon={Clock} value={`${paybackYears} yrs`} label="Payback Period" />
+            <StatTile
+              icon={Clock}
+              value={`${paybackYears(netCost.low)} – ${paybackYears(netCost.high)} yrs`}
+              label="Payback Period"
+            />
           </div>
 
           <h3 className="mt-lg text-lg text-ink">Cost Breakdown</h3>
           <dl className="mt-xs divide-y divide-line border-t border-line pt-xs">
-            <BreakdownRow label="Gross System Cost" value={rupees(gross)} />
+            <BreakdownRow label="Gross System Cost" value={rupeesRange(gross)} />
             {subsidy > 0 ? (
               <BreakdownRow
                 label="Central Subsidy (PM Surya Ghar)"
@@ -182,7 +187,7 @@ export function SolarCalculator({
                 tone="credit"
               />
             ) : null}
-            <BreakdownRow label="Net Cost" value={rupees(netCost)} tone="total" />
+            <BreakdownRow label="Net Cost" value={rupeesRange(netCost)} tone="total" />
           </dl>
 
           <h3 className="mt-lg text-lg text-ink">Generation &amp; Savings</h3>
@@ -190,11 +195,15 @@ export function SolarCalculator({
             <BreakdownRow label="Monthly Consumption" value={`${monthlyUnits} units`} />
             <BreakdownRow
               label="Annual Generation"
-              value={`${annualGeneration.toLocaleString('en-IN')} units`}
+              value={`${annualUnits.toLocaleString('en-IN')} units`}
             />
             {/* Full figure, as every breakdown row is — the tiles are the
                 only place the abbreviated form belongs. */}
-            <BreakdownRow label="25-Year Net Savings" value={rupees(savings25Years)} tone="credit" />
+            <BreakdownRow
+              label="25-Year Net Savings"
+              value={rupeesRange(savings25Years)}
+              tone="credit"
+            />
           </dl>
 
           <div className="mt-lg rounded-md bg-accent-surface p-md">

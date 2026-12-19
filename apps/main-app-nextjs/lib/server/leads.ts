@@ -12,6 +12,20 @@ import { leaddata, pincodeMapping } from '@solar/db/schema';
 import { db } from '@/lib/server/db';
 import type { CountryCode } from '@/lib/countries';
 
+export type ProjectAnswers = Pick<
+  typeof leaddata.$inferInsert,
+  | 'propertyType'
+  | 'ownership'
+  | 'hasRoofPermission'
+  | 'monthlyBill'
+  | 'systemKw'
+  | 'pumpHp'
+  | 'waterSource'
+  | 'borewellDepthFt'
+  | 'farmHasGrid'
+  | 'installWhen'
+>;
+
 export type LeadPayload = {
   name: string;
   phone: string;
@@ -22,6 +36,8 @@ export type LeadPayload = {
   email?: string | null;
   marketingConsent?: boolean;
   designConsent?: boolean;
+  /** The project form's answers (lib/server/projects.ts). */
+  answers?: ProjectAnswers;
 };
 
 export type InsertedLead = {
@@ -37,7 +53,7 @@ export async function insertLead(
   country: CountryCode,
   payload: LeadPayload
 ): Promise<InsertedLead> {
-  const { name, phone, postalCode, type, comment, urlParams, email, marketingConsent, designConsent } =
+  const { name, phone, postalCode, type, comment, urlParams, email, marketingConsent, designConsent, answers } =
     payload;
 
   // IN resolves district/state from the pincode; `pincode_mapping` is IN-only.
@@ -67,6 +83,7 @@ export async function insertLead(
   const [inserted] = await db
     .insert(leaddata)
     .values({
+      ...answers,
       countryCode: country,
       name,
       phone,
