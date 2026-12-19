@@ -24,7 +24,7 @@ import { PageShell, Section, Stack } from '@/components/layout';
 import { getCountry } from '@/lib/countries';
 import { pageMetadata } from '@/lib/metadata';
 
-const LAST_UPDATED = 'June 2026';
+const LAST_UPDATED = 'December 2026';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Privacy Policy',
@@ -36,7 +36,12 @@ export const metadata: Metadata = pageMetadata({
 });
 
 const SUB_PROCESSORS = [
-  { name: 'Brevo', purpose: 'Transactional & notification email', data: 'Name, email' },
+  { name: 'Neon', purpose: 'Database hosting', data: 'All data you submit, except bill files' },
+  {
+    name: 'Brevo',
+    purpose: 'Transactional & notification email',
+    data: 'Name, email, summary of your request'
+  },
   { name: 'Twilio', purpose: 'SMS / WhatsApp notifications', data: 'Phone number' },
   {
     name: 'Cloudinary',
@@ -98,6 +103,17 @@ export default function Page() {
               <li>Your PIN code, district and state (to match you with installers near you)</li>
               <li>Details of your solar inquiry and any comments you provide</li>
               <li>
+                Details of your property and project: property type, whether you own it, monthly
+                electricity bill amount, system size, and when you want to install. For solar
+                pumps, also the pump size, water source, borewell depth and electricity at the farm
+              </li>
+              <li>
+                The location of the property, when you request quotes: the address you type, or
+                your device&rsquo;s location if you allow it. We read the device location once, and
+                only when you press the button
+              </li>
+              <li>Your IP address when you submit a form, to limit spam and misuse</li>
+              <li>
                 Your electricity bill, if you choose to upload one, so installers can prepare an
                 accurate quote
               </li>
@@ -111,10 +127,11 @@ export default function Page() {
 
           <Clause n={2} title="How We Use Your Information">
             <p>
-              We use your personal data to connect you with solar installers in your area, to enable
-              those installers to respond to your inquiry, to operate and improve our website, to
-              communicate with you about your inquiry, and to comply with our legal obligations. We
-              process your data only for these specified, lawful purposes.
+              We use your personal data to estimate the cost of your solar system, to check that
+              your request is ready for an installer, to connect you with solar installers in your
+              area, to enable those installers to respond to your inquiry, to operate and improve
+              our website, to communicate with you about your inquiry, and to comply with our legal
+              obligations. We process your data only for these specified, lawful purposes.
             </p>
           </Clause>
 
@@ -139,6 +156,11 @@ export default function Page() {
               law. Installers accept binding data-handling obligations — including using your
               details solely to respond to your inquiry, not selling or onward-transferring them,
               and deleting them on request — before they are permitted to receive any lead.
+            </p>
+            <p className="mt-sm">
+              Installers also receive a summary of your project details. We do not share with them
+              the address or device location that you give us when you request quotes. An installer
+              who needs it will ask you.
             </p>
             <p className="mt-sm">
               We do not sell your personal data, and we do not share it with any third party other
