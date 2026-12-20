@@ -2,8 +2,9 @@
 'use client';
 
 /**
- * The India project form: one question per screen, then an estimate, then the
- * contact details. US keeps `LeadForm`.
+ * The India project form: one question per screen, then an estimate, the bill and
+ * the location. The contact details come last, so nobody gives a phone number and
+ * then finds out that we need more. US keeps `LeadForm`.
  *
  * It saves once, at the end. The electricity bill (not for pumps) and the map
  * location are required, and nothing is stored without them.
@@ -15,7 +16,12 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useId, useRef, useState } from 'react';
-import { LEAD_TEST_REASONS, passesLeadTests, type LeadTestFailure } from '@solar/validation';
+import {
+  googleMapsLink,
+  LEAD_TEST_REASONS,
+  passesLeadTests,
+  type LeadTestFailure
+} from '@solar/validation';
 import { RangeField } from '@/components/tools/Field';
 import { BreakdownRow } from '@/components/tools/Panel';
 import { capture } from '@/lib/analytics';
@@ -51,10 +57,10 @@ type Step =
   | 'grid'
   | 'when'
   | 'estimate'
-  | 'contact'
-  | 'check_phone'
   | 'bill_photo'
   | 'location'
+  | 'contact'
+  | 'check_phone'
   | 'done';
 
 type Answers = {
@@ -110,10 +116,10 @@ function stepsFor(a: Answers): Step[] {
     ...questions,
     'when',
     'estimate',
-    'contact',
-    'check_phone',
     ...(a.type === 'pump' ? [] : (['bill_photo'] as const)),
     'location',
+    'contact',
+    'check_phone',
     'done'
   ];
 }
@@ -583,52 +589,6 @@ export function ProjectForm({ place }: { place: string }) {
       )
     }),
 
-    contact: () => ({
-      title: 'Who should installers contact?',
-      body: form(
-        () =>
-          (!answers.name.trim() && 'Enter your name') ||
-          (!/^[6-9]\d{9}$/.test(phone) && 'Enter a 10-digit Indian mobile number') ||
-          (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(answers.email.trim()) && 'Enter a valid email address') ||
-          (!answers.consent && 'Please agree to share your details with installers'),
-        () => next(),
-        'Continue',
-        <>
-          {text('name', 'Name', { autoComplete: 'name', maxLength: 255 })}
-          {text('phone', 'Mobile number', { type: 'tel', autoComplete: 'tel', maxLength: 20 })}
-          {text('email', 'Email address', { type: 'email', autoComplete: 'email', maxLength: 255 })}
-          <label className="flex cursor-pointer items-start gap-xs text-sm">
-            <input
-              type="checkbox"
-              checked={answers.consent}
-              onChange={(e) => set({ consent: e.target.checked })}
-              className="mt-2xs size-4 shrink-0 accent-[var(--color-action)]"
-            />
-            <span className="text-ink-muted">
-              I consent to Solar Vipani sharing my contact details
-              {isPump ? '' : ' and electricity bill'} with solar installers in my area to follow up
-              on my enquiry.
-            </span>
-          </label>
-        </>
-      )
-    }),
-
-    check_phone: () => ({
-      title: 'Is this number correct?',
-      body: (
-        <div className="flex flex-col gap-md">
-          <p className="ph-mask text-xl font-semibold tabular-nums">
-            +91 {phone.slice(0, 5)} {phone.slice(5)}
-          </p>
-          <p className="text-sm text-ink-muted">Installers call you on this number.</p>
-          <button type="button" onClick={() => next()} className="btn btn-primary">
-            Yes, it is correct
-          </button>
-        </div>
-      )
-    }),
-
     bill_photo: () => ({
       title:
         answers.type === 'society' && answers.ownership !== 'owner'
@@ -670,12 +630,12 @@ export function ProjectForm({ place }: { place: string }) {
       body: form(
         () =>
           answers.latitude === undefined &&
-          !/https:\/\/\S*(goo\.gl|google\.)\S+/i.test(answers.mapsLink) &&
+          !googleMapsLink(answers.mapsLink) &&
           (answers.mapsLink.trim()
             ? 'This is not a Google Maps link. Copy it from the Share button in Google Maps'
             : 'Share your location or paste a Google Maps link'),
-        request,
-        'Request quotes',
+        () => next(),
+        'Continue',
         <>
           <p className="text-sm text-ink-muted">
             We check the roof or land on the map. We do not send this location to installers.
@@ -719,6 +679,52 @@ export function ProjectForm({ place }: { place: string }) {
             </p>
           )}
         </>
+      )
+    }),
+
+    contact: () => ({
+      title: 'Who should installers contact?',
+      body: form(
+        () =>
+          (!answers.name.trim() && 'Enter your name') ||
+          (!/^[6-9]\d{9}$/.test(phone) && 'Enter a 10-digit Indian mobile number') ||
+          (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(answers.email.trim()) && 'Enter a valid email address') ||
+          (!answers.consent && 'Please agree to share your details with installers'),
+        () => next(),
+        'Continue',
+        <>
+          {text('name', 'Name', { autoComplete: 'name', maxLength: 255 })}
+          {text('phone', 'Mobile number', { type: 'tel', autoComplete: 'tel', maxLength: 20 })}
+          {text('email', 'Email address', { type: 'email', autoComplete: 'email', maxLength: 255 })}
+          <label className="flex cursor-pointer items-start gap-xs text-sm">
+            <input
+              type="checkbox"
+              checked={answers.consent}
+              onChange={(e) => set({ consent: e.target.checked })}
+              className="mt-2xs size-4 shrink-0 accent-[var(--color-action)]"
+            />
+            <span className="text-ink-muted">
+              I consent to Solar Vipani sharing my contact details
+              {isPump ? '' : ' and electricity bill'} with solar installers in my area to follow up
+              on my enquiry.
+            </span>
+          </label>
+        </>
+      )
+    }),
+
+    check_phone: () => ({
+      title: 'Is this number correct?',
+      body: (
+        <div className="flex flex-col gap-md">
+          <p className="ph-mask text-xl font-semibold tabular-nums">
+            +91 {phone.slice(0, 5)} {phone.slice(5)}
+          </p>
+          <p className="text-sm text-ink-muted">Installers call you on this number.</p>
+          <button type="button" disabled={busy} onClick={request} className="btn btn-primary">
+            {busy ? 'Please wait…' : 'Yes, request quotes'}
+          </button>
+        </div>
       )
     }),
 
