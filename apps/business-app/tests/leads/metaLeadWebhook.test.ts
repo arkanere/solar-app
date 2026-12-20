@@ -138,6 +138,44 @@ describe('POST /api/metaLeadWebhook', () => {
 		]);
 	});
 
+	it('saves the typed answers of the project form', async () => {
+		const lead = {
+			...GRAPH_LEAD,
+			field_data: [
+				{
+					name: 'which_project_do_you_want_us_to_design?_write_the_size_in_kw_(minimum_50_kw)_and_the_type.',
+					values: ['200 kW, factory shed roof']
+				},
+				{
+					name: 'which_drawings_or_reports_do_you_need_for_this_project?',
+					values: ['SLD, structural drawings']
+				},
+				{ name: 'when_do_you_need_them,_and_why?', values: ['By 10 January, for CEIG approval'] },
+				{ name: 'what_is_your_company_name?', values: ['Sun EPC Pvt Ltd'] },
+				{ name: 'what_is_your_designation?', values: ['Project Manager'] },
+				{ name: 'full_name', values: ['Priya Sharma'] },
+				{ name: 'phone_number', values: ['+919876543210'] }
+			]
+		};
+		const res = await POST({ request: webhookRequest(payload()), fetch: graphFetch(lead) } as any);
+
+		expect(res.status).toBe(200);
+		const { rows } = await pool.query(
+			'SELECT name, company, phone, state, role, typical_size, looking_for FROM design_leads'
+		);
+		expect(rows).toEqual([
+			{
+				name: 'Priya Sharma',
+				company: 'Sun EPC Pvt Ltd',
+				phone: '9876543210',
+				state: '',
+				role: 'Project Manager',
+				typical_size: '200 kW, factory shed roof',
+				looking_for: 'SLD, structural drawings | Needed: By 10 January, for CEIG approval'
+			}
+		]);
+	});
+
 	it('does not save the same lead twice when Meta retries', async () => {
 		await POST({ request: webhookRequest(payload()), fetch: graphFetch() } as any);
 		const fetchImpl = graphFetch();

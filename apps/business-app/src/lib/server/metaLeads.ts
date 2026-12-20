@@ -70,6 +70,11 @@ export function mapLead(lead: GraphLead) {
 		return undefined;
 	};
 
+	// The project form asks these as typed questions; both are kept in lookingFor.
+	const drawings = clean(find('drawings_or_reports'), 300);
+	const neededBy = clean(find('when_do_you_need'), 200);
+	const projectNeed = [drawings, neededBy && `Needed: ${neededBy}`].filter(Boolean).join(' | ');
+
 	const params = new URLSearchParams({ leadgen_id: lead.id });
 	if (lead.form_id) params.set('form_id', lead.form_id);
 	if (lead.ad_id) params.set('ad_id', lead.ad_id);
@@ -80,10 +85,10 @@ export function mapLead(lead: GraphLead) {
 		company: clean(find('company'), 200),
 		phone: normalisePhone(answers.get('phone_number') ?? find('phone', 'whatsapp') ?? ''),
 		state: clean(answers.get('state') ?? find('state'), 80),
-		role: clean(find('describes', 'role'), 60) || null,
+		role: clean(find('describes', 'role', 'designation'), 60) || null,
 		projectsLastYear: clean(find('projects_commissioned', 'last_12_months'), 40) || null,
-		typicalSize: clean(find('project_size', 'next_project'), 40) || null,
-		lookingFor: clean(find('looking_for'), 80) || null,
+		typicalSize: clean(find('project_size', 'next_project', 'want_us_to_design'), 200) || null,
+		lookingFor: clean(find('looking_for'), 80) || projectNeed || null,
 		currentDesigner: clean(find('your_designs'), 80) || null,
 		bestCallTime: clean(find('time_to_call'), 40) || null,
 		source: 'fb_form',
