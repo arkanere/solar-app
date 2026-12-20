@@ -14,6 +14,8 @@ I'm always open to ideas on better ways to do things. Please don't hesitate to s
 
 Do not commit without asking.
 
+Create a new branch only after confirming with the user.
+
 ## Reponse
 
 Always reply very very briefly.
