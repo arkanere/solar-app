@@ -3,8 +3,9 @@
  *
  * The one page whose whole job is the lead form. Everywhere else the form is a
  * section of a page about a place; here the page is about the form, so the
- * structure is: what you get, the form, how it works, and the FAQ that answers
- * the objections to filling it in.
+ * structure is: the form first, then the counts, how it works, and the FAQ that
+ * answers the objections to filling it in. The chat and call buttons are hidden
+ * because they cover the form on a phone.
  *
  * It reuses `LeadFormSection` rather than growing a second form. That
  * component takes a `place` and interpolates it into the heading and the
@@ -126,16 +127,16 @@ export default async function Page({ params }: { params: Promise<{ country: stri
 
   return (
     <PageShell>
+      {/* The buttons belong to the root layout, so they are hidden with CSS.
+          `!important` because CallSafe adds its own styles later. */}
+      <style>{'.chat-launcher, .callsafe-button { display: none !important; }'}</style>
       <Section width="narrow">
         <Stack gap="md">
           <Breadcrumb trail={trail} />
-          <header>
-            <h1 className="text-2xl leading-tight">Get a free solar quotation online</h1>
-            <p className="mt-sm text-ink-muted">
-              Answer a few questions to see your cost. Then request quotes from installers who cover
-              your area. No cost, no obligation.
-            </p>
-          </header>
+          <h1 className="text-2xl leading-tight">Get a free solar quotation online</h1>
+          {/* `place` is the country name: this page is not about one place, and
+              the component's copy needs something to name. */}
+          <LeadFormSection country={config} place={config.name} />
         </Stack>
       </Section>
 
@@ -155,12 +156,6 @@ export default async function Page({ params }: { params: Promise<{ country: stri
             label="Verified projects"
           />
         </div>
-      </Section>
-
-      <Section width="narrow">
-        {/* `place` is the country name: this page is not about one place, and
-            the component's copy needs something to name. */}
-        <LeadFormSection country={config} place={config.name} />
       </Section>
 
       <Section width="narrow">

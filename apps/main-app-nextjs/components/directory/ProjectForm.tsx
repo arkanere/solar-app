@@ -9,11 +9,13 @@
  * location are required, and nothing is stored without them.
  *
  * The checks here only stop a wrong entry early. The server validates again and
- * decides whether the lead passes.
+ * decides whether the lead passes. A customer whose answers already fail is told
+ * on the estimate screen, before we ask for contact details.
  */
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useId, useRef, useState } from 'react';
+import { LEAD_TEST_REASONS, passesLeadTests, type LeadTestFailure } from '@solar/validation';
 import { RangeField } from '@/components/tools/Field';
 import { BreakdownRow } from '@/components/tools/Panel';
 import { capture } from '@/lib/analytics';
@@ -33,6 +35,9 @@ const RATE_PER_UNIT = 8;
 
 /** Metres. A computer often knows only the city, and that is no use to us. */
 const MAX_LOCATION_ERROR = 500;
+
+/** The lead tests that the questions before the estimate already decide. */
+const ANSWER_TESTS: LeadTestFailure[] = ['owner', 'committee', 'roof', 'bill', 'time'];
 
 type Step =
   | 'type'
@@ -113,6 +118,42 @@ function stepsFor(a: Answers): Step[] {
   ];
 }
 
+/** Why these answers cannot become a quote request. Same rules as the server. */
+function answerProblems(a: Answers): string[] {
+  return passesLeadTests({
+    propertyType: propertyType(a) ?? null,
+    ownership: a.ownership ?? null,
+    hasRoofPermission: a.hasRoofPermission ?? null,
+    monthlyBill: Number(digits(a.bill)),
+    installWhen: a.installWhen ?? null,
+    // Not asked yet, or not decided here. ANSWER_TESTS leaves their failures out.
+    phone: '',
+    emailConfirmedAt: null,
+    pumpHp: null,
+    waterSource: null,
+    borewellDepthFt: null,
+    latitude: null,
+    longitude: null,
+    siteAddress: null,
+    billCloudinaryPublicId: null
+  })
+    .failures.filter((failure) => ANSWER_TESTS.includes(failure))
+    .map((failure) => LEAD_TEST_REASONS[failure]);
+}
+
+/**
+ * The page the lead came from: the location page the visitor was on before this
+ * one, or this page. Only /in/solar pages count, because the business app reads
+ * an /installer/ source as a lead for that installer alone.
+ */
+function leadSource(pathname: string): string {
+  if (!document.referrer) return pathname;
+  const from = new URL(document.referrer);
+  const isLocationPage =
+    from.origin === window.location.origin && /^\/in\/solar(\/|$)/.test(from.pathname);
+  return isLocationPage ? from.pathname.slice(0, 255) : pathname;
+}
+
 const digits = (value: string) => value.replace(/\D/g, '');
 
 /** Drops spaces and a leading +91, 91 or 0. */
@@ -153,7 +194,7 @@ const FIELD =
 const CHOICE =
   'w-full cursor-pointer rounded-md border border-line-strong bg-surface px-md py-sm text-left text-base transition-colors duration-fast ease-standard hover:border-action hover:bg-accent-surface aria-pressed:border-action aria-pressed:bg-accent-surface';
 
-export function ProjectForm() {
+export function ProjectForm({ place }: { place: string }) {
   const formId = useId();
   const pathname = usePathname();
   const [answers, setAnswers] = useState<Answers>(EMPTY);
@@ -176,6 +217,7 @@ export function ProjectForm() {
   const bill = Number(digits(answers.bill));
   const size = sizeRange(bill);
   const phone = cleanPhone(answers.phone);
+  const problems = answerProblems(answers);
 
   function set(change: Partial<Answers>) {
     setAnswers((prev) => ({ ...prev, ...change }));
@@ -191,7 +233,7 @@ export function ProjectForm() {
     capture('project_step_done', {
       step,
       property_type: propertyType(updated),
-      source_url: pathname
+      source_url: leadSource(pathname)
     });
     setStep(order[order.indexOf(step) + 1]!);
   }
@@ -242,7 +284,7 @@ export function ProjectForm() {
         latitude: answers.latitude,
         longitude: answers.longitude,
         maps_link: answers.latitude === undefined ? answers.mapsLink : null,
-        urlParam: pathname,
+        urlParam: leadSource(pathname),
         ...(isPump
           ? {
               pump_hp: answers.pumpHp,
@@ -265,7 +307,7 @@ export function ProjectForm() {
       const response = await fetch('/in/api/requestQuotes', { method: 'POST', body });
       const data = await response.json().catch(() => null);
       if (response.ok && data?.success) {
-        capture('quote_submitted', { source_url: pathname, passed: data.passed });
+        capture('quote_submitted', { source_url: leadSource(pathname), passed: data.passed });
         setResult({ passed: data.passed, reasons: data.reasons });
         next();
       } else {
@@ -526,14 +568,23 @@ export function ProjectForm() {
       body: (
         <div className="flex flex-col gap-md">
           {isPump ? pumpEstimate() : rooftopEstimate()}
-          <p className="text-sm text-ink-muted">
-            {isPump
-              ? 'To get quotes, you also need the map location of the farm.'
-              : 'To get quotes, you also need a photo of your latest electricity bill and the map location of the property.'}
-          </p>
-          <button type="button" onClick={() => next()} className="btn btn-primary">
-            Get quotes
-          </button>
+          {problems.length > 0 ? (
+            <p className="rounded-md bg-surface-sunken p-md text-sm">
+              You cannot request quotes now, because {problems.join(', and ')}. If an answer is
+              wrong, press Back and change it.
+            </p>
+          ) : (
+            <>
+              <p className="text-sm text-ink-muted">
+                {isPump
+                  ? 'To get quotes, you also need the map location of the farm.'
+                  : 'To get quotes, you also need a photo of your latest electricity bill and the map location of the property.'}
+              </p>
+              <button type="button" onClick={() => next()} className="btn btn-primary">
+                Get quotes
+              </button>
+            </>
+          )}
         </div>
       )
     }),
@@ -760,15 +811,25 @@ export function ProjectForm() {
 
   return (
     <div>
+      {/* Only on the first screen: later ones ask for more than the estimate needs. */}
+      {step === 'type' ? (
+        <div className="mb-lg">
+          <h2 className="text-xl">See your solar cost and subsidy</h2>
+          <p className="mt-sm text-ink-muted">
+            Answer a few questions to get an estimate. Then you can request quotes from installers
+            in {place}. It is free.
+          </p>
+        </div>
+      ) : null}
       <progress
         className="progress progress-primary w-full"
         value={index}
         max={steps.length - 1}
         aria-label="Progress"
       />
-      <h3 ref={heading} tabIndex={-1} className="mt-md text-lg outline-none">
+      <h2 ref={heading} tabIndex={-1} className="mt-md text-lg outline-none">
         {title}
-      </h3>
+      </h2>
       <div className="mt-md">{body}</div>
       {error ? (
         <p role="alert" className="mt-sm text-sm text-danger">

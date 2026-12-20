@@ -212,6 +212,8 @@
   }
 
   html {
+    /* The sticky header's height plus a gap. */
+    scroll-padding-top: 5rem;
     -webkit-text-size-adjust: 100%;
   }
 

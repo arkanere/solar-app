@@ -211,7 +211,12 @@ export default async function Page({
       ) : null}
 
       <Section>
-        <LeadFormSection country={config} place={place} />
+        {/* India has one lead form, on /in/get-quotes. The US has no such page. */}
+        {country === 'in' ? (
+          <QuoteCTA country={country} place={place} />
+        ) : (
+          <LeadFormSection country={config} place={place} />
+        )}
       </Section>
 
       <Section>

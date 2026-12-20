@@ -68,7 +68,7 @@ export function ContactPanel({ business }: { business: InstallerProfile }) {
   const shortName = name.trim().split(' ')[0];
 
   return (
-    <div className="rounded-lg border border-line bg-surface p-lg lg:sticky lg:top-lg">
+    <div className="rounded-lg border border-line bg-surface p-lg lg:sticky lg:top-[5.5rem]">
       <h2 className="text-lg leading-tight">Contact {shortName}</h2>
 
       {phone ? (

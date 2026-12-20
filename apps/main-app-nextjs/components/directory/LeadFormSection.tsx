@@ -12,7 +12,8 @@
  * than carried across dead; the city leaf can reintroduce it if it turns out
  * to need one, which is where that branch is actually live.
  *
- * India gets `ProjectForm`, the US keeps `LeadForm`.
+ * India gets `ProjectForm`, the US keeps `LeadForm`. `ProjectForm` has its own
+ * heading, because it shows only on the first question.
  *
  * Capped at the narrow measure for the reason SoleInstaller is: at the full
  * content width the fields stretch to 1152px, which is unreadable as a form
@@ -34,14 +35,7 @@ export function LeadFormSection({
   if (country.code === 'in') {
     return (
       <div className="max-w-narrow rounded-lg border border-line bg-surface p-lg">
-        <h2 className="text-xl">See your solar cost and subsidy</h2>
-        <p className="mt-sm text-ink-muted">
-          Answer a few questions to get an estimate. Then you can request quotes from installers in{' '}
-          {place}. It is free.
-        </p>
-        <div className="mt-lg">
-          <ProjectForm />
-        </div>
+        <ProjectForm place={place} />
       </div>
     );
   }

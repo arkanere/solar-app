@@ -106,7 +106,7 @@ Router has no 301, and search engines treat the two the same.
 | 4 | Local social-proof line | ✓ | — | — | floor of 3 leads — **113 of 221 pages** |
 | 5 | Size pricing tiles | — | — | ✓ | 3 tiles, hardcoded table |
 | 6 | Size cluster-guide link | — | — | ✓ | |
-| 7 | **Lead form** | ✓ | ✓ | ✓ | |
+| 7 | **Lead form** | ✓ | ✓ | ✓ | IN shows the quote CTA here; its form is only on `/in/get-quotes` |
 | 8 | **Installer list** | ✓ | ✓ | ✓ | **the page** |
 | 9 | Project gallery | ✓ | ✓ | — | limit 6 |
 | 10 | Subsidy section | ✓ | ✓ | — | `features.subsidy` |

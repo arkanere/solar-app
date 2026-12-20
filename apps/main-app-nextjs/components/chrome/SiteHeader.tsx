@@ -21,6 +21,10 @@
  *
  * Everything else is the original's structure: brand, two dropdowns, and the
  * per-country CTA pair on the right.
+ *
+ * It sticks to the top on scroll. Below `md` the links go into one Menu, so the
+ * bar stays one row. `scroll-padding-top` in globals.css keeps focused elements
+ * clear of it.
  */
 import type { CountryConfig } from '@/lib/countries';
 import { contentUrl } from '@/lib/directory/urls';
@@ -56,7 +60,7 @@ const SOLAR_GUIDE: NavGroup[] = [
 ];
 
 const CTA =
-  'rounded-md bg-action px-md py-xs text-sm font-semibold text-action-ink no-underline transition-colors duration-fast ease-standard hover:bg-action-hover whitespace-nowrap';
+  'rounded-md bg-action px-sm md:px-md py-xs text-sm font-semibold text-action-ink no-underline transition-colors duration-fast ease-standard hover:bg-action-hover whitespace-nowrap';
 
 const NAV_LINK =
   'text-sm font-medium text-ink no-underline transition-colors duration-fast ease-standard hover:text-action whitespace-nowrap';
@@ -84,11 +88,29 @@ export function SiteHeader({ country }: { country?: CountryConfig }) {
       ]
     : [];
 
+  const showGuide = !country || features?.seoContentFamilies;
+  const mobileMenu: NavGroup[] = [
+    ...(showGuide ? SOLAR_GUIDE : []),
+    ...findSolar,
+    ...(country
+      ? [
+          {
+            group: 'Installers',
+            items: [
+              cc === 'in'
+                ? { href: '/in/partners', label: 'Partner with Us' }
+                : { href: `/${cc}/business-form`, label: 'List Your Business' }
+            ]
+          }
+        ]
+      : [])
+  ];
+
   return (
-    <header className="border-b border-line bg-surface">
+    <header className="sticky top-0 z-50 border-b border-line bg-surface">
       <Container>
-        <nav className="flex flex-wrap items-center justify-between gap-md py-sm">
-          <div className="flex flex-wrap items-center gap-lg">
+        <nav className="flex items-center justify-between gap-xs py-sm md:gap-md">
+          <div className="flex items-center gap-lg">
             {/* Always `/`: the country homes merged into the root page on
                 2026-08-22 and `/in` and `/us` 301 there, so linking per
                 country would send the brand link through a redirect.
@@ -97,18 +119,18 @@ export function SiteHeader({ country }: { country?: CountryConfig }) {
                 at runtime, so next/link buys nothing the lint rule can see;
                 here the target is a literal known page and the rule is right
                 that it should be a Link. */}
-            <Link href="/" className="text-lg font-semibold text-ink no-underline">
+            <Link href="/" className="whitespace-nowrap text-lg font-semibold text-ink no-underline">
               Solar Vipani
             </Link>
 
-            {!country || features?.seoContentFamilies ? (
-              <NavMenu label="Solar Guide" groups={SOLAR_GUIDE} />
-            ) : null}
+            <div className="hidden items-center gap-lg md:flex">
+              {showGuide ? <NavMenu label="Solar Guide" groups={SOLAR_GUIDE} /> : null}
 
-            {country ? <NavMenu label="Find Solar" groups={findSolar} /> : null}
+              {country ? <NavMenu label="Find Solar" groups={findSolar} /> : null}
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-sm">
+          <div className="flex items-center gap-xs md:gap-sm">
             {/* The two countries ask for different things. IN sells quotes to
                 homeowners and recruits installers at /in/partners; US has no
                 lead funnel live, so its one CTA is the business listing. */}
@@ -121,17 +143,21 @@ export function SiteHeader({ country }: { country?: CountryConfig }) {
                 >
                   Get Quotes
                 </a>
-                <a href={`/${cc}/partners`} className={NAV_LINK}>
+                <a href={`/${cc}/partners`} className={`${NAV_LINK} hidden md:inline`}>
                   Partner with Us
                 </a>
               </>
             ) : null}
 
             {country && cc !== 'in' ? (
-              <a href={`/${cc}/business-form`} className={CTA}>
+              <a href={`/${cc}/business-form`} className={`${CTA} hidden md:inline`}>
                 List Your Business
               </a>
             ) : null}
+
+            <div className="md:hidden">
+              <NavMenu label="Menu" groups={mobileMenu} align="right" />
+            </div>
           </div>
         </nav>
       </Container>

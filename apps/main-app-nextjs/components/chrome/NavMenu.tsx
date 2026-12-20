@@ -20,7 +20,16 @@ import { useEffect, useRef, useState } from 'react';
 export type NavLink = { href: string; label: string };
 export type NavGroup = { group: string; items: NavLink[] };
 
-export function NavMenu({ label, groups }: { label: string; groups: NavGroup[] }) {
+export function NavMenu({
+  label,
+  groups,
+  align = 'left'
+}: {
+  label: string;
+  groups: NavGroup[];
+  /** The edge of the trigger the panel lines up with. `right` for a menu at the right edge. */
+  align?: 'left' | 'right';
+}) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
 
@@ -64,7 +73,12 @@ export function NavMenu({ label, groups }: { label: string; groups: NavGroup[] }
       </button>
 
       {open ? (
-        <div className="absolute left-0 top-full z-50 mt-xs min-w-52 rounded-lg border border-line bg-surface p-xs shadow-overlay">
+        // The header sticks, so a panel taller than the screen must scroll by itself.
+        <div
+          className={`absolute top-full z-50 mt-xs max-h-[calc(100dvh-5rem)] min-w-52 overflow-y-auto rounded-lg border border-line bg-surface p-xs shadow-overlay ${
+            align === 'right' ? 'right-0' : 'left-0'
+          }`}
+        >
           {groups.map((group, i) => (
             <div key={group.group} className={i > 0 ? 'mt-xs border-t border-line pt-xs' : ''}>
               {flat ? null : (

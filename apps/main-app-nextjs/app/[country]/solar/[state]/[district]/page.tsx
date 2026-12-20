@@ -4,7 +4,7 @@
  *
  * Now the whole district page. The previous slice was the sparse page — the
  * sections a US district renders — and this one adds everything that was
- * gated behind a country feature flag: the lead form, the social-proof line,
+ * gated behind a country feature flag: the quote button, the social-proof line,
  * the project gallery, the subsidy block, the quote CTA, the two IN-only SEO
  * chip rows, the recommended-systems table and the FAQ.
  *
@@ -15,8 +15,6 @@
  *
  * Section order follows geo-listing.md §5, with one change carried over from
  * the previous slice: the video hero (section 1) is a typographic PlaceHeader.
- *
- * ⚠️ The lead form does not submit. See components/directory/LeadForm.tsx.
  */
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
@@ -178,7 +176,12 @@ export default async function Page({
       </Section>
 
       <Section>
-        <LeadFormSection country={config} place={level2} />
+        {/* India has one lead form, on /in/get-quotes. The US has no such page. */}
+        {country === 'in' ? (
+          <QuoteCTA country={country} place={level2} />
+        ) : (
+          <LeadFormSection country={config} place={level2} />
+        )}
       </Section>
 
       <Section>
