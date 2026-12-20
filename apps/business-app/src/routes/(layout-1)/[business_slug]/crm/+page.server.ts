@@ -165,6 +165,8 @@ export const load: PageServerLoad<PageData> = async ({ parent }) => {
 						eq(leaddata.category, 1),
 						inArray(leaddata.level1, uniqueStates as string[]),
 						eq(leaddata.isvisible, true),
+						// Admin sets status to Inactive to take a lead off this list
+						sql`${leaddata.status} IS NOT FALSE`,
 						gte(leaddata.createdAt, sql`NOW() - INTERVAL '15 days'`),
 						not(sql`COALESCE(${leaddata.claimCount}, 0) > 4`)
 					)

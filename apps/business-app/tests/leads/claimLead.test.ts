@@ -269,6 +269,17 @@ describe('claim limits', () => {
 		expect(await claimCount(leadId)).toBe(5);
 	});
 
+	it('rejects a claim on a lead marked inactive', async () => {
+		const { session, businessId } = await arrangeClaimable();
+		const leadId = await createLead({ district: 'Pune', status: false });
+
+		const { status, body } = await claim(session, { lead_id: leadId, business_id: businessId });
+
+		expect(status).toBe(400);
+		expect(body.error).toMatch(/no longer available/i);
+		expect(await claimCount(leadId)).toBe(0);
+	});
+
 	it('allows the 5th claim but not the 6th', async () => {
 		const leadId = await createLead({ district: 'Pune', claimCount: 4 });
 		const first = await createBusiness({ slug: 'first-solar', district: 'Pune' });

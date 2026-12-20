@@ -159,13 +159,22 @@ export const POST: RequestHandler = async ({ request, cookies }) => {
 			await db.transaction(async (tx) => {
 				// Lock the row to prevent race conditions & fetch claim count
 				const claimCountResult = await tx
-					.select({ claimCount: leaddata.claimCount })
+					.select({ claimCount: leaddata.claimCount, status: leaddata.status })
 					.from(leaddata)
 					.where(eq(leaddata.id, lead_id))
 					.for('update');
 
 				if (claimCountResult.length === 0) {
 					throw new Error('Lead not found');
+				}
+
+				// Admin sets status to Inactive to take a lead off the list
+				if (claimCountResult[0].status === false) {
+					earlyExit = {
+						status: 400,
+						body: { success: false, error: 'This lead is no longer available' }
+					};
+					tx.rollback();
 				}
 
 				const claim_id = claimCountResult[0].claimCount ?? 0;
