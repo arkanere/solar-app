@@ -95,12 +95,28 @@ describe('CRM', () => {
 	it('says a claimed lead has a bill', async () => {
 		const lead = (await crmLeads()).find((l) => l.id === claimedId);
 		expect(lead?.has_bill).toBe(true);
+		expect(lead?.has_water_photo).toBe(false);
+	});
+
+	it('says a claimed pump lead has a photo of the water source, not a bill', async () => {
+		await pool.query(`UPDATE leaddata SET property_type = 'pump' WHERE id = $1`, [originalId]);
+		const lead = (await crmLeads()).find((l) => l.id === claimedId);
+		expect(lead?.has_bill).toBe(false);
+		expect(lead?.has_water_photo).toBe(true);
+	});
+
+	it('does not list an available lead that admin marked inactive', async () => {
+		const active = await createLead({ category: 1 });
+		const inactive = await createLead({ category: 1, status: false });
+		const ids = (await crmLeads()).map((l) => l.id);
+		expect(ids).toContain(active);
+		expect(ids).not.toContain(inactive);
 	});
 
 	it('sends no bill and no thank-you page key for an unclaimed lead', async () => {
 		const id = await createLead({ category: 1 });
 		const lead = (await crmLeads()).find((l) => l.id === id);
 		expect(lead).toBeDefined();
-		expect(Object.keys(lead!).filter((key) => /bill|reference/.test(key))).toEqual([]);
+		expect(Object.keys(lead!).filter((key) => /bill|photo|reference/.test(key))).toEqual([]);
 	});
 });

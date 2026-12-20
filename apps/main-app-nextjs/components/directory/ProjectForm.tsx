@@ -6,8 +6,9 @@
  * the location. The contact details come last, so nobody gives a phone number and
  * then finds out that we need more. US keeps `LeadForm`.
  *
- * It saves once, at the end. The electricity bill (not for pumps) and the map
- * location are required, and nothing is stored without them.
+ * It saves once, at the end. The electricity bill (for a pump, a photo of the
+ * water source) and the map location are required, and nothing is stored without
+ * them.
  *
  * The checks here only stop a wrong entry early. The server validates again and
  * decides whether the lead passes. A customer whose answers already fail is told
@@ -25,7 +26,7 @@ import {
 import { RangeField } from '@/components/tools/Field';
 import { BreakdownRow } from '@/components/tools/Panel';
 import { capture } from '@/lib/analytics';
-import { BILL_TYPES, MAX_BILL_BYTES } from '@/lib/bill';
+import { BILL_TYPES, MAX_BILL_BYTES, PHOTO_TYPES } from '@/lib/bill';
 import { PUMP_PRICING } from '@/lib/directory/pricing';
 import {
   centralSubsidy,
@@ -57,7 +58,9 @@ type Step =
   | 'grid'
   | 'when'
   | 'estimate'
+  | 'payment'
   | 'bill_photo'
+  | 'water_photo'
   | 'location'
   | 'contact'
   | 'check_phone'
@@ -75,6 +78,7 @@ type Answers = {
   borewellDepth: string;
   pumpHp?: string;
   farmHasGrid?: boolean;
+  pumpPayment?: string;
   installWhen?: string;
   name: string;
   phone: string;
@@ -83,6 +87,7 @@ type Answers = {
   latitude?: number;
   longitude?: number;
   mapsLink: string;
+  /** For a pump, the photo of the water source. */
   billFile?: File;
 };
 
@@ -116,7 +121,7 @@ function stepsFor(a: Answers): Step[] {
     ...questions,
     'when',
     'estimate',
-    ...(a.type === 'pump' ? [] : (['bill_photo'] as const)),
+    ...(a.type === 'pump' ? (['payment', 'water_photo'] as const) : (['bill_photo'] as const)),
     'location',
     'contact',
     'check_phone',
@@ -290,7 +295,8 @@ export function ProjectForm({ place }: { place: string }) {
               pump_hp: answers.pumpHp,
               water_source: answers.waterSource,
               borewell_depth_ft: Number(digits(answers.borewellDepth)) || null,
-              farm_has_grid: answers.farmHasGrid
+              farm_has_grid: answers.farmHasGrid,
+              pump_payment: answers.pumpPayment
             }
           : {
               monthly_bill: bill,
@@ -299,7 +305,7 @@ export function ProjectForm({ place }: { place: string }) {
             })
       })
     );
-    if (!isPump && answers.billFile) body.set('bill', answers.billFile);
+    if (answers.billFile) body.set('bill', answers.billFile);
 
     setBusy(true);
     setError('');
@@ -329,7 +335,7 @@ export function ProjectForm({ place }: { place: string }) {
       if (billFile.size > MAX_BILL_BYTES) setError('This file is too big. Choose one below 4 MB.');
       else set({ billFile });
     } catch {
-      setError('We cannot open this file. Choose a JPG or PNG photo, or a PDF.');
+      setError(`We cannot open this file. Choose a JPG or PNG photo${isPump ? '' : ', or a PDF'}.`);
     } finally {
       setBusy(false);
     }
@@ -387,6 +393,32 @@ export function ProjectForm({ place }: { place: string }) {
     );
   }
 
+  function file(label: string, types: string[], added: string) {
+    const id = `${formId}-file`;
+    return (
+      <>
+        <div>
+          <label htmlFor={id} className="block text-sm font-semibold">
+            {label}
+          </label>
+          <input
+            id={id}
+            type="file"
+            accept={types.join(',')}
+            disabled={busy}
+            onChange={(e) => chooseBill(e.target.files?.[0])}
+            className={`${FIELD} mt-2xs`}
+          />
+        </div>
+        {answers.billFile ? (
+          <p role="status" className="text-sm font-semibold text-success">
+            {added}
+          </p>
+        ) : null}
+      </>
+    );
+  }
+
   /** The typed screens. `check` returns what is wrong, or nothing. */
   function form(
     check: () => string | false,
@@ -426,12 +458,18 @@ export function ProjectForm({ place }: { place: string }) {
               ['pump', 'A solar water pump']
             ],
             answers.type,
-            // A different type asks different questions, so its old answers go.
+            // A different type asks different questions, so its old answers go. So does
+            // the file: a bill is not a photo of a borewell.
             (type) =>
               next(
                 type === answers.type
                   ? {}
-                  : { type, ownership: undefined, hasRoofPermission: undefined }
+                  : {
+                      type,
+                      ownership: undefined,
+                      hasRoofPermission: undefined,
+                      billFile: undefined
+                    }
               )
           )}
           <p className="mt-md text-sm">
@@ -577,7 +615,7 @@ export function ProjectForm({ place }: { place: string }) {
             <>
               <p className="text-sm text-ink-muted">
                 {isPump
-                  ? 'To get quotes, you also need the map location of the farm.'
+                  ? 'To get quotes, you also need a photo of the water source and the map location of the farm.'
                   : 'To get quotes, you also need a photo of your latest electricity bill and the map location of the property.'}
               </p>
               <button type="button" onClick={() => next()} className="btn btn-primary">
@@ -603,24 +641,36 @@ export function ProjectForm({ place }: { place: string }) {
             Take a clear photo of the full first page. Only our team and the installers who accept
             your request can see it.
           </p>
-          <div>
-            <label htmlFor={`${formId}-bill-file`} className="block text-sm font-semibold">
-              Photo or PDF of the bill
-            </label>
-            <input
-              id={`${formId}-bill-file`}
-              type="file"
-              accept={BILL_TYPES.join(',')}
-              disabled={busy}
-              onChange={(e) => chooseBill(e.target.files?.[0])}
-              className={`${FIELD} mt-2xs`}
-            />
-          </div>
-          {answers.billFile ? (
-            <p role="status" className="text-sm font-semibold text-success">
-              Bill added.
-            </p>
-          ) : null}
+          {file('Photo or PDF of the bill', BILL_TYPES, 'Bill added.')}
+        </>
+      )
+    }),
+
+    payment: () => ({
+      title: 'How will you pay for the pump?',
+      body: choices(
+        [
+          ['full_cost', 'Full cost, without subsidy'],
+          ['subsidy_applied', 'With subsidy, I have already applied'],
+          ['subsidy_not_applied', 'With subsidy, I have not applied yet']
+        ],
+        answers.pumpPayment,
+        (pumpPayment) => next({ pumpPayment })
+      )
+    }),
+
+    water_photo: () => ({
+      title: 'Add a photo of the water source',
+      body: form(
+        () => !answers.billFile && 'Add a photo of the water source',
+        () => next(),
+        'Continue',
+        <>
+          <p className="text-sm text-ink-muted">
+            Take a clear photo of the borewell, well, canal or pond. Only our team and the
+            installers who accept your request can see it.
+          </p>
+          {file('Photo of the water source', PHOTO_TYPES, 'Photo added.')}
         </>
       )
     }),
@@ -705,8 +755,8 @@ export function ProjectForm({ place }: { place: string }) {
             />
             <span className="text-ink-muted">
               I consent to Solar Vipani sharing my contact details
-              {isPump ? '' : ' and electricity bill'} with solar installers in my area to follow up
-              on my enquiry.
+              {isPump ? ' and photo of the water source' : ' and electricity bill'} with solar
+              installers in my area to follow up on my enquiry.
             </span>
           </label>
         </>

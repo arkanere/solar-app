@@ -36,7 +36,7 @@ export const metadata: Metadata = pageMetadata({
 });
 
 const SUB_PROCESSORS = [
-  { name: 'Neon', purpose: 'Database hosting', data: 'All data you submit, except bill files' },
+  { name: 'Neon', purpose: 'Database hosting', data: 'All data you submit, except bill and photo files' },
   {
     name: 'Brevo',
     purpose: 'Transactional & notification email',
@@ -45,8 +45,8 @@ const SUB_PROCESSORS = [
   { name: 'Twilio', purpose: 'SMS / WhatsApp notifications', data: 'Phone number' },
   {
     name: 'Cloudinary',
-    purpose: 'Secure storage of uploaded electricity bills',
-    data: 'Electricity bill files'
+    purpose: 'Secure storage of uploaded electricity bills and photos',
+    data: 'Electricity bill and water source photo files'
   },
   {
     name: 'PostHog',
@@ -106,7 +106,8 @@ export default function Page() {
               <li>
                 Details of your property and project: property type, whether you own it, monthly
                 electricity bill amount, system size, and when you want to install. For solar
-                pumps, also the pump size, water source, borewell depth and electricity at the farm
+                pumps, also the pump size, water source, borewell depth, electricity at the farm,
+                and whether you will use a subsidy
               </li>
               <li>
                 The location of the property, when you request quotes: the Google Maps link you
@@ -118,6 +119,10 @@ export default function Page() {
                 Your electricity bill, when you request quotes for a home, society or business, so
                 we can check your request and installers can prepare an accurate quote. A bill
                 usually shows your name, address and consumer number
+              </li>
+              <li>
+                A photo of your water source, when you request quotes for a solar pump, for the
+                same purpose
               </li>
               <li>
                 Technical and usage data: pages visited, clicks, and recordings of your visit
@@ -150,7 +155,8 @@ export default function Page() {
 
           <Clause n={4} title="Data Sharing and Disclosure">
             <p>
-              When you consent, we share your contact details and electricity bill with one or more solar installers in
+              When you consent, we share your contact details, and your electricity bill or photo of the water
+              source, with one or more solar installers in
               your area so that they can follow up on your inquiry. These installers are{' '}
               <Ink>independent Data Fiduciaries (controllers) in their own right</Ink>, not our
               processors. This means that once your details are transferred to an installer, the
@@ -162,7 +168,7 @@ export default function Page() {
             <p className="mt-sm">
               Installers also receive a summary of your project details. An installer who accepts
               your request can also open your electricity bill, with the name, address and consumer
-              number on it. We do not give installers the Google Maps link or device
+              number on it, or your photo of the water source. We do not give installers the Google Maps link or device
               location that you share with us when you request quotes.
             </p>
             <p className="mt-sm">
@@ -203,7 +209,7 @@ export default function Page() {
             <p>
               We retain unclaimed lead data for a maximum of six months from the date of collection,
               after which it is automatically and securely deleted from our systems along with any
-              uploaded electricity bill. Where a lead has been claimed by an installer, the
+              uploaded electricity bill or photo. Where a lead has been claimed by an installer, the
               installer becomes responsible for retention of the copy it holds as an independent
               Data Fiduciary.
             </p>

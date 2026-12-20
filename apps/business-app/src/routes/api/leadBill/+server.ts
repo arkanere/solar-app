@@ -11,7 +11,8 @@ import { alias } from 'drizzle-orm/pg-core';
 const LINK_SECONDS = 10 * 60;
 
 /**
- * Opens the customer's electricity bill, for an installer who claimed the lead.
+ * Opens the customer's electricity bill, or a pump customer's photo of the water
+ * source, for an installer who claimed the lead.
  *
  * `lead_id` is the claimed copy. The bill is on the original lead, so it goes
  * when the retention purge deletes that lead. Anything else is a 404: an

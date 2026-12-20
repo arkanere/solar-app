@@ -23,6 +23,7 @@ export type ProjectAnswers = Pick<
   | 'waterSource'
   | 'borewellDepthFt'
   | 'farmHasGrid'
+  | 'pumpPayment'
   | 'installWhen'
   | 'latitude'
   | 'longitude'

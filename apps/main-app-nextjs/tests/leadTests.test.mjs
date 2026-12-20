@@ -22,7 +22,7 @@ const pump = {
   ...home,
   propertyType: 'pump',
   monthlyBill: null,
-  billCloudinaryPublicId: null,
+  billCloudinaryPublicId: 'electricity-bills/well',
   pumpHp: '5',
   waterSource: 'borewell'
 };
@@ -106,6 +106,10 @@ test('worth installing: pumps need water details and HP, not a bill', () => {
   assert.deepEqual(failures({ ...pump, pumpHp: null }), ['pump']);
 });
 
+test('a photo of the water source is a must for pumps', () => {
+  assert.deepEqual(failures({ ...pump, billCloudinaryPublicId: null }), ['water_photo']);
+});
+
 test('wants it now: within 3 months', () => {
   assert.deepEqual(failures({ ...home, installWhen: '1_to_3_months' }), []);
   for (const installWhen of ['later', 'not_sure', null]) {
@@ -138,7 +142,12 @@ test('requestQuotes accepts a weak lead but not a malformed one', () => {
   assert.ok(!ok({ property_type: 'flat' }));
   assert.ok(ok({ property_type: 'flat', has_roof_permission: false }));
   assert.ok(!ok({ property_type: 'pump' }));
-  assert.ok(ok({ property_type: 'pump', pump_hp: 'not_sure', farm_has_grid: false }));
+  const pumpBody = { property_type: 'pump', pump_hp: 'not_sure', farm_has_grid: false };
+  assert.ok(!ok(pumpBody));
+  assert.ok(!ok({ ...pumpBody, pump_payment: 'maybe' }));
+  for (const pump_payment of ['full_cost', 'subsidy_applied', 'subsidy_not_applied']) {
+    assert.ok(ok({ ...pumpBody, pump_payment }));
+  }
   // A full point or a Google Maps link.
   assert.ok(!ok({ latitude: null }));
   assert.ok(!ok({ latitude: null, maps_link: '12 MG Road' }));

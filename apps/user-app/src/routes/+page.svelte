@@ -123,9 +123,12 @@
 								<Field label="Requirements" value={lead.comment} class="md:col-span-2" />
 							</div>
 
-							<div class="mt-6 border-t border-border pt-6">
-								<BillUpload leadId={lead.id} billUrl={lead.billUrl} billFormat={lead.billFormat} />
-							</div>
+							<!-- A pump has no bill. Its file is the photo of the water source. -->
+							{#if !lead.isPump}
+								<div class="mt-6 border-t border-border pt-6">
+									<BillUpload leadId={lead.id} billUrl={lead.billUrl} billFormat={lead.billFormat} />
+								</div>
+							{/if}
 						</Card>
 					{/each}
 				{:else}

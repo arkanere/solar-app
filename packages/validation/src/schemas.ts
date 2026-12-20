@@ -21,7 +21,7 @@ import {
 	slug,
 	usZipCode
 } from './primitives';
-import { googleMapsLink, INSTALL_TIMES, OWNERSHIPS, PUMP_HPS, WATER_SOURCES } from './leadTests';
+import { googleMapsLink, INSTALL_TIMES, OWNERSHIPS, PUMP_HPS, PUMP_PAYMENTS, WATER_SOURCES } from './leadTests';
 
 /* -------------------------------------------------------------------------
  * Public lead intake — main-app /[country]/api/submitLead
@@ -243,7 +243,7 @@ export const forgotPasswordSchema = z.object({
  * main-app /in/api/requestQuotes
  *
  * This checks that the answers are complete and well formed, and that there is
- * a map location. The bill file is checked by the route. Nothing is saved
+ * a map location. The bill or photo is checked by the route. Nothing is saved
  * without both. Whether the lead is good enough to list is passesLeadTests(),
  * and a lead that is not good enough is still saved. So a bill of ₹300 is valid
  * here.
@@ -294,7 +294,8 @@ export const requestQuotesSchema = z
 				pump_hp: z.enum(PUMP_HPS, 'Please choose the pump HP, or "not sure"'),
 				water_source: blankToNull(z.enum(WATER_SOURCES)),
 				borewell_depth_ft: blankToNull(z.number().int().positive().max(5000)),
-				farm_has_grid: z.boolean({ error: 'Please say if the farm has electricity' })
+				farm_has_grid: z.boolean({ error: 'Please say if the farm has electricity' }),
+				pump_payment: z.enum(PUMP_PAYMENTS, 'Please say how you will pay for the pump')
 			})
 		],
 		'Please choose what the solar system is for'

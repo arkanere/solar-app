@@ -16,6 +16,7 @@ interface CustomerDetails {
 	email: string | null;
 	district: string | null;
 	submittedAt: Date | null;
+	isPump: boolean;
 	billUrl: string | null;
 	billFormat: string | null;
 	/**
@@ -97,6 +98,7 @@ export const load: PageServerLoad = async ({ url }) => {
 					email: lead.email,
 					district: lead.district,
 					submittedAt: lead.created_at,
+					isPump: lead.property_type === 'pump',
 					billUrl: getSignedBillUrl(lead.bill_cloudinary_public_id, lead.bill_format),
 					billFormat: lead.bill_format,
 					projectStatus: !lead.property_type

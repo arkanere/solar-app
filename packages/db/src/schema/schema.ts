@@ -128,6 +128,7 @@ export const leaddata = pgTable("leaddata", {
 	quoteRequestedAt: timestamp("quote_requested_at", { withTimezone: true, mode: 'string' }),
 	emailConfirmedAt: timestamp("email_confirmed_at", { withTimezone: true, mode: 'string' }),
 	passedTests: boolean("passed_tests"),
+	pumpPayment: text("pump_payment"),
 }, (table) => [
 	index("leaddata_country_created_idx").using("btree", table.countryCode.asc().nullsLast().op("timestamptz_ops"), table.createdAt.desc().nullsFirst().op("timestamptz_ops")),
 	foreignKey({

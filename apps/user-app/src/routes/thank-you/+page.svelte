@@ -90,13 +90,16 @@
 					<Field label="Requirements" value={customerDetails.comment} class="md:col-span-2" />
 				</div>
 
-				<div class="mt-6 border-t border-border pt-6">
-					<BillUpload
-						leadRef={referenceUuid}
-						billUrl={customerDetails.billUrl}
-						billFormat={customerDetails.billFormat}
-					/>
-				</div>
+				<!-- A pump has no bill. Its file is the photo of the water source. -->
+				{#if !customerDetails.isPump}
+					<div class="mt-6 border-t border-border pt-6">
+						<BillUpload
+							leadRef={referenceUuid}
+							billUrl={customerDetails.billUrl}
+							billFormat={customerDetails.billFormat}
+						/>
+					</div>
+				{/if}
 			</Card>
 		</div>
 	{/if}

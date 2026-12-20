@@ -192,6 +192,12 @@
 						<a href="/api/leadBill?lead_id={lead.id}" target="_blank" rel="noopener" class="font-medium text-foreground hover:underline">Open bill</a>
 					</div>
 				{/if}
+				{#if lead.has_water_photo}
+					<div class="flex items-center gap-2 text-sm">
+						<span class="font-semibold text-muted-foreground">Water source:</span>
+						<a href="/api/leadBill?lead_id={lead.id}" target="_blank" rel="noopener" class="font-medium text-foreground hover:underline">Open photo</a>
+					</div>
+				{/if}
 			{/if}
 
 			<!-- Customer Comment -->

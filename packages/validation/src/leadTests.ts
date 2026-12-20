@@ -9,6 +9,8 @@ export const PROPERTY_TYPES = ['home', 'flat', 'society', 'business', 'pump'] as
 export const OWNERSHIPS = ['owner', 'committee', 'neither'] as const;
 export const PUMP_HPS = ['1', '2', '3', '5', '7.5', '10', 'not_sure'] as const;
 export const WATER_SOURCES = ['borewell', 'open_well', 'canal_or_river', 'pond', 'other'] as const;
+/** How a pump customer will pay. It never fails a lead: it tells us which installers fit. */
+export const PUMP_PAYMENTS = ['full_cost', 'subsidy_applied', 'subsidy_not_applied'] as const;
 export const INSTALL_TIMES = ['within_1_month', '1_to_3_months', 'later', 'not_sure'] as const;
 
 const MAPS_LINK =
@@ -38,6 +40,7 @@ export interface LeadTestInput {
 	longitude: number | null;
 	/** A Google Maps link. Leads from before 2026-12-20 can have a typed address, which fails. */
 	siteAddress: string | null;
+	/** The electricity bill. For a pump, the photo of the water source. */
 	billCloudinaryPublicId: string | null;
 }
 
@@ -50,6 +53,7 @@ export const LEAD_TEST_REASONS = {
 	roof: 'you need permission to use the roof',
 	location: 'we do not have the map location of the property',
 	bill_photo: 'we do not have your electricity bill',
+	water_photo: 'we do not have a photo of the water source',
 	bill: `solar is usually not worth the cost for a bill below ₹${MIN_MONTHLY_BILL.toLocaleString('en-IN')} a month`,
 	water: 'we need the water source or the borewell depth',
 	pump: 'we need the pump HP, or "not sure"',
@@ -82,6 +86,7 @@ export function passesLeadTests(lead: LeadTestInput): {
 	if (lead.propertyType === 'pump') {
 		if (!lead.waterSource && lead.borewellDepthFt === null) failures.push('water');
 		if (!lead.pumpHp) failures.push('pump');
+		if (!lead.billCloudinaryPublicId) failures.push('water_photo');
 	} else {
 		if ((lead.monthlyBill ?? 0) < MIN_MONTHLY_BILL) failures.push('bill');
 		if (!lead.billCloudinaryPublicId) failures.push('bill_photo');

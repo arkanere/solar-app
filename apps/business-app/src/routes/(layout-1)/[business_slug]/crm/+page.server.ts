@@ -3,7 +3,7 @@ import { db } from '$lib/server/db';
 import { IN_LEAD_SELECTION } from '$lib/server/unifiedRead';
 import { businessAccounts, businessProfiles, leaddata, leaddataClaimrequests } from '@solar/db/schema';
 import { accountOfProfile, businessInCountry } from '$lib/server/writeTargets';
-import { and, desc, eq, exists, gte, inArray, isNotNull, ne, not, sql } from 'drizzle-orm';
+import { and, desc, eq, exists, gte, inArray, isNotNull, ne, not, sql, type SQL } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 
 export const prerender = false;
@@ -45,14 +45,24 @@ interface PageData {
 }
 
 // The bill stays on the original lead. A claimed copy only points at it, and
-// api/leadBill opens it.
+// api/leadBill opens it. A pump lead has a photo of the water source in the same
+// columns.
 const original = alias(leaddata, 'original');
-const hasBill = exists(
-	db
-		.select({ one: sql`1` })
-		.from(original)
-		.where(and(eq(original.id, leaddata.originalId), isNotNull(original.billCloudinaryPublicId)))
-).mapWith(Boolean);
+const originalHasFile = (ofType: SQL) =>
+	exists(
+		db
+			.select({ one: sql`1` })
+			.from(original)
+			.where(
+				and(
+					eq(original.id, leaddata.originalId),
+					isNotNull(original.billCloudinaryPublicId),
+					ofType
+				)
+			)
+	).mapWith(Boolean);
+const hasBill = originalHasFile(sql`${original.propertyType} IS DISTINCT FROM 'pump'`);
+const hasWaterPhoto = originalHasFile(eq(original.propertyType, 'pump'));
 
 export const load: PageServerLoad<PageData> = async ({ parent }) => {
 	// The country comes from the layout, which resolved it from the slug. These
@@ -137,7 +147,7 @@ export const load: PageServerLoad<PageData> = async ({ parent }) => {
 
 		// ✅ Fetch non-exclusive claimed leads for main business and all branches
 		const nonExclusiveClaimedLeads = (await db
-			.select({ ...IN_LEAD_SELECTION, has_bill: hasBill })
+			.select({ ...IN_LEAD_SELECTION, has_bill: hasBill, has_water_photo: hasWaterPhoto })
 			.from(leaddata)
 			.where(
 				and(

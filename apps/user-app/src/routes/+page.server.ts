@@ -19,6 +19,7 @@ interface Lead {
 	email: string | null;
 	district: string | null;
 	submittedAt: Date | null;
+	isPump: boolean;
 	billUrl: string | null;
 	billFormat: string | null;
 }
@@ -87,7 +88,8 @@ export const load: PageServerLoad = async ({ cookies }) => {
 				district: schema.leaddata.level2,
 				created_at: LEAD_CREATED_AT,
 				bill_cloudinary_public_id: schema.leaddata.billCloudinaryPublicId,
-				bill_format: schema.leaddata.billFormat
+				bill_format: schema.leaddata.billFormat,
+				property_type: schema.leaddata.propertyType
 			})
 			.from(schema.leaddata)
 			.where(isOriginalLead(schema.leaddata))
@@ -103,6 +105,7 @@ export const load: PageServerLoad = async ({ cookies }) => {
 			email: lead.email,
 			district: lead.district,
 			submittedAt: lead.created_at,
+			isPump: lead.property_type === 'pump',
 			billUrl: getSignedBillUrl(lead.bill_cloudinary_public_id, lead.bill_format),
 			billFormat: lead.bill_format
 		}));

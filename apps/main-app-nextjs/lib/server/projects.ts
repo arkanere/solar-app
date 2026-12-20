@@ -33,6 +33,11 @@ const WATER_LABELS = {
   pond: 'pond',
   other: 'other water source'
 };
+const PAYMENT_LABELS = {
+  full_cost: 'pays the full cost',
+  subsidy_applied: 'has applied for subsidy',
+  subsidy_not_applied: 'wants subsidy, not applied yet'
+};
 const TIME_LABELS = {
   within_1_month: 'within 1 month',
   '1_to_3_months': 'in 1–3 months',
@@ -49,6 +54,7 @@ export function projectSummary(data: RequestQuotesInput): string {
     if (data.water_source) parts.push(WATER_LABELS[data.water_source]);
     if (data.borewell_depth_ft) parts.push(`${data.borewell_depth_ft} ft deep`);
     parts.push(data.farm_has_grid ? 'farm has electricity' : 'no electricity at the farm');
+    parts.push(PAYMENT_LABELS[data.pump_payment]);
   } else {
     parts.push(`${data.system_kw} kW`, `bill ₹${data.monthly_bill.toLocaleString('en-IN')}`);
     if (data.property_type === 'flat') {
@@ -61,7 +67,8 @@ export function projectSummary(data: RequestQuotesInput): string {
 }
 
 /**
- * Saves the request and the bill, and sends the confirm email when the lead
+ * Saves the request and the bill (for a pump, the photo of the water source, in
+ * the same columns), and sends the confirm email when the lead
  * passes every test except the email one. A lead that already fails gets no
  * email: there is nothing to confirm. Returns the failures.
  *
@@ -70,10 +77,10 @@ export function projectSummary(data: RequestQuotesInput): string {
  */
 export async function requestQuotes(
   data: RequestQuotesInput,
-  billFile: File | null
+  billFile: File
 ): Promise<LeadTestFailure[]> {
   const isPump = data.property_type === 'pump';
-  const bill = billFile ? await uploadBill(billFile) : null;
+  const bill = await uploadBill(billFile);
 
   const answers = {
     propertyType: data.property_type,
@@ -86,12 +93,11 @@ export async function requestQuotes(
     waterSource: isPump ? data.water_source : null,
     borewellDepthFt: isPump ? data.borewell_depth_ft : null,
     farmHasGrid: isPump ? data.farm_has_grid : null,
+    pumpPayment: isPump ? data.pump_payment : null,
     latitude: data.latitude,
     longitude: data.longitude,
     siteAddress: data.maps_link,
-    billUrl: bill?.billUrl ?? null,
-    billCloudinaryPublicId: bill?.billCloudinaryPublicId ?? null,
-    billFormat: bill?.billFormat ?? null
+    ...bill
   };
   const failures = passesLeadTests({
     ...answers,
@@ -130,7 +136,7 @@ export async function requestQuotes(
     }
   } catch (error) {
     if (leadId !== null) await db.delete(leaddata).where(eq(leaddata.id, leadId));
-    if (bill) await deleteBill(bill.billCloudinaryPublicId);
+    await deleteBill(bill.billCloudinaryPublicId);
     throw error;
   }
   return failures;

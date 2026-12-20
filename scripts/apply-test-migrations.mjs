@@ -151,7 +151,9 @@ const POST_BASELINE_MIGRATIONS = [
 	'093-design-leads-calls.sql',
 	// leaddata's lead quality answers. Not in the baseline until the baseline is
 	// regenerated; every leaddata insert names these columns.
-	'094-lead-quality.sql'
+	'094-lead-quality.sql',
+	// leaddata's pump payment answer, for the same reason as 094.
+	'096-pump-payment.sql'
 ];
 
 // The baseline is the *end state*; the files above are *history*. Where a
