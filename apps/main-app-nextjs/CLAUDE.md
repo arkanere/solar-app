@@ -16,6 +16,8 @@ Do not commit without asking.
 
 Create a new branch only after confirming with the user.
 
+Vercel deploys all apps from `main`. A push to `main` goes live.
+
 ## Reponse
 
 Always reply very very briefly.
