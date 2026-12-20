@@ -37,9 +37,6 @@
 	let setupProgress = $derived(data.setupProgress);
 	let claimGate = $derived(data.claimGate);
 
-	// Notifications card is hidden on the paid services page
-	let isPaidServicesPage = $derived($page.route.id?.endsWith('/paid-services') ?? false);
-
 	// Edit profile modal (needed by NotificationsCard and ClaimGateCard)
 	let showEditProfile = $state(false);
 
@@ -102,6 +99,7 @@
 	{businessSlug}
 	businessName={business?.businessname || ''}
 	{businessEmail}
+	country={data.country}
 	onPolicy={handlePolicy}
 	onSupport={handleSupport}
 	onDeleteAccount={handleDeleteAccount}
@@ -113,26 +111,24 @@
 		<div class="w-full max-w-5xl mx-auto px-4 py-6 md:px-6 md:py-8 max-[480px]:px-3">
 			{#if business && setupProgress}
 				<div class="*:mb-6">
-					{#if !isPaidServicesPage}
-						<NotificationsCard
-							{business}
-							{businessSlug}
-							projectsCount={setupProgress.projectsCount}
-							claimedLeadsCount={setupProgress.claimedLeadsCount}
-							notifications={[
-								{
-									id: 'service-plant-design',
-									kind: 'service',
-									title: 'Complete Solar Plant Design from ₹1,000',
-									description: 'Rooftop and ground-mount plants above 10 kW',
-									action: `/${businessSlug}/paid-services`,
-									actionLabel: 'View Offer',
-									priority: 4
-								}
-							]}
-							onOpenEditProfile={openEditProfile}
-						/>
-					{/if}
+					<NotificationsCard
+						{business}
+						{businessSlug}
+						projectsCount={setupProgress.projectsCount}
+						claimedLeadsCount={setupProgress.claimedLeadsCount}
+						notifications={[
+							{
+								id: 'service-plant-design',
+								kind: 'service',
+								title: 'Solar Design Agency',
+								description: 'Our team makes the drawings for you. Projects from 50 kWp to 5 MWp.',
+								action: '/solar-design',
+								actionLabel: 'View Details',
+								priority: 4
+							}
+						]}
+						onOpenEditProfile={openEditProfile}
+					/>
 					{#if claimGate}
 						<ClaimGateCard
 							{claimGate}

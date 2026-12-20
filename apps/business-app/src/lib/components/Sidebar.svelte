@@ -9,11 +9,14 @@
 	import * as Sheet from '$lib/components/ui/sheet';
 	import { Separator } from '$lib/components/ui/separator';
 	import { cn } from '$lib/utils';
+	import { installerProfileUrl } from '$lib/mainAppUrls';
+	import type { AuthCountry } from '$lib/auth/business/countryTables';
 	import {
 		Users,
 		Building2,
 		FolderKanban,
 		FileText,
+		Globe,
 		Settings,
 		MessageCircle,
 		ScrollText,
@@ -29,6 +32,7 @@
 		businessSlug?: string;
 		businessName?: string;
 		businessEmail?: string;
+		country?: AuthCountry;
 		onPolicy?: () => void;
 		onSupport?: () => void;
 		onDeleteAccount?: () => void;
@@ -38,6 +42,7 @@
 		businessSlug = '',
 		businessName = '',
 		businessEmail = '',
+		country,
 		onPolicy = () => {},
 		onSupport = () => {},
 		onDeleteAccount = () => {}
@@ -68,6 +73,7 @@
 				href?: string;
 				action?: NavAction;
 				isNew?: boolean;
+				newTab?: boolean;
 		  }
 		| {
 				type: 'collapsible';
@@ -85,6 +91,19 @@
 			href: `/${businessSlug}/crm`,
 			itemType: 'link'
 		},
+		// The page customers see, on main-app. Its URL needs the country.
+		...(country
+			? [
+					{
+						type: 'standalone' as const,
+						label: 'My Public Page',
+						icon: Globe,
+						href: installerProfileUrl(country, businessSlug),
+						itemType: 'link' as const,
+						newTab: true
+					}
+				]
+			: []),
 		{
 			type: 'standalone',
 			label: 'Locations',
@@ -115,11 +134,13 @@
 		},
 		{
 			type: 'standalone',
-			label: 'Paid Services',
+			label: 'Solar Design Agency',
 			icon: BadgeIndianRupee,
-			href: `/${businessSlug}/paid-services`,
+			// A plain HTML page. A new tab also keeps the client router from
+			// matching it as a business slug.
+			href: '/solar-design',
 			itemType: 'link',
-			isNew: true
+			newTab: true
 		},
 		{
 			type: 'collapsible',
@@ -210,6 +231,7 @@
 									{#if section.itemType === 'link'}
 										<a
 											href={section.href}
+											target={section.newTab ? '_blank' : undefined}
 											class={cn(
 												'flex items-center gap-3 py-3 px-4 mx-2 rounded-md no-underline transition-colors',
 												'text-foreground hover:bg-muted',
@@ -363,6 +385,7 @@
 							{#if section.itemType === 'link'}
 								<a
 									href={section.href}
+									target={section.newTab ? '_blank' : undefined}
 									class={cn(
 										'flex items-center gap-3 py-3 px-4 mx-2 rounded-md no-underline transition-colors',
 										'text-foreground hover:bg-muted',
