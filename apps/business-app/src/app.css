@@ -134,8 +134,6 @@
   --color-lead-available-muted: hsl(var(--lead-available-muted));
   --color-lead-claimed: hsl(var(--lead-claimed));
   --color-lead-claimed-muted: hsl(var(--lead-claimed-muted));
-  --color-lead-exclusive: hsl(var(--lead-exclusive));
-  --color-lead-exclusive-muted: hsl(var(--lead-exclusive-muted));
 
   /* Pipeline Stage Colors */
   --color-stage-new: hsl(var(--stage-new));
@@ -319,8 +317,6 @@
   --lead-available-muted: 214 95% 93%;
   --lead-claimed: 262 83% 58%;       /* #8B5CF6 - Non-Exclusive-Claimed */
   --lead-claimed-muted: 263 90% 95%;
-  --lead-exclusive: 38 92% 50%;      /* #F59E0B - Exclusive */
-  --lead-exclusive-muted: 48 96% 89%;
 
   /* Pipeline Stages */
   --stage-new: 217 91% 60%;          /* #60A5FA - Fresh inquiry */
@@ -415,8 +411,6 @@
   --lead-available-muted: 217 47% 20%;
   --lead-claimed: 262 83% 65%;
   --lead-claimed-muted: 262 40% 20%;
-  --lead-exclusive: 38 92% 55%;
-  --lead-exclusive-muted: 38 50% 20%;
 
   /* Pipeline Stages */
   --stage-new: 217 91% 65%;

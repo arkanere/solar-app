@@ -3,7 +3,7 @@ import { db } from '$lib/server/db';
 import { IN_LEAD_SELECTION } from '$lib/server/unifiedRead';
 import { businessAccounts, businessProfiles, leaddata, leaddataClaimrequests } from '@solar/db/schema';
 import { accountOfProfile, businessInCountry } from '$lib/server/writeTargets';
-import { and, desc, eq, exists, gte, inArray, isNotNull, like, ne, not, or, sql } from 'drizzle-orm';
+import { and, desc, eq, exists, gte, inArray, isNotNull, ne, not, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 
 export const prerender = false;
@@ -54,9 +54,7 @@ const hasBill = exists(
 		.where(and(eq(original.id, leaddata.originalId), isNotNull(original.billCloudinaryPublicId)))
 ).mapWith(Boolean);
 
-export const load: PageServerLoad<PageData> = async ({ params, parent }) => {
-	const { business_slug } = params;
-
+export const load: PageServerLoad<PageData> = async ({ parent }) => {
 	// The country comes from the layout, which resolved it from the slug. These
 	// reads used to filter on a literal 'in', so a US business opening its CRM
 	// was told its own profile did not exist. Not defaulted to 'in' when absent:
@@ -124,32 +122,10 @@ export const load: PageServerLoad<PageData> = async ({ params, parent }) => {
 				)
 			)) as unknown as Branch[];
 
-		// Create arrays of all business IDs (main + branches) and slugs for queries
+		// Create arrays of all business IDs and states (main + branches) for queries
 		const allBusinessIds = [businessId, ...branchRows.map((branch) => branch.id)];
-		const allSlugs = [business_slug, ...branchRows.map((branch) => branch.slug)];
 		const allStates = [state, ...branchRows.map((branch) => branch.state)];
 		const uniqueStates = [...new Set(allStates.filter((s: string | null) => s))];
-
-		// ✅ Fetch exclusive leads for main business and all its branches
-		let exclusiveLeads: Lead[] = [];
-		if (allSlugs.length > 0) {
-			exclusiveLeads = (await db
-				.select(IN_LEAD_SELECTION)
-				.from(leaddata)
-				.where(
-					and(
-						eq(leaddata.countryCode, country),
-						eq(leaddata.isvisible, true),
-						or(
-							...allSlugs.flatMap((slug) => [
-								like(leaddata.urlparams, `/solar-panel-installer/${slug}%`),
-								like(leaddata.urlparams, `%/installer/${slug}%`)
-							])
-						)
-					)
-				)
-				.orderBy(desc(leaddata.id))) as unknown as Lead[];
-		}
 
 		// ✅ Fetch claimed leads from `leaddata_claimrequests` for main business and all branches
 		const claimedLeadRows = await db
@@ -208,38 +184,16 @@ export const load: PageServerLoad<PageData> = async ({ params, parent }) => {
 			phone: maskPhone(lead.phone)
 		}));
 
-		// ✅ Merge all lead lists and sort by latest first.
-		//
-		// The three source lists overlap, so the merge has to de-duplicate rather
-		// than concatenate. A lead submitted from this business's own installer
-		// page matches `exclusiveLeads` on urlparams whatever its category, and
-		// the claimed copy inherits those urlparams from the original — so a
-		// claimed non-exclusive lead came out as *two* cards (the claimed copy
-		// twice) plus a third "Claim Now" card for the original, because the
-		// claimed-original filter above only ran over `nonExclusiveLeads`.
-		//
-		// Drop originals that this business has already claimed, then keep the
-		// first copy of each id. Order matters: `exclusiveLeads` comes first, so
-		// a lead that arrived through this business's own page keeps its
-		// unmasked contact details instead of the masked copy.
-		const seenLeadIds = new Set<number>();
-		const allLeads = [
-			...exclusiveLeads,
-			...maskedNonExclusiveLeads,
-			...nonExclusiveClaimedLeads
-		]
-			.filter((lead: Lead) => {
-				if (claimedOriginalIds.has(lead.id)) return false;
-				if (seenLeadIds.has(lead.id)) return false;
-				seenLeadIds.add(lead.id);
-				return true;
-			})
-			.sort((a: Lead, b: Lead) => {
+		// ✅ Merge both lead lists and sort by latest first. They cannot overlap:
+		// one is category 1 and the other is category 2.
+		const allLeads = [...maskedNonExclusiveLeads, ...nonExclusiveClaimedLeads].sort(
+			(a: Lead, b: Lead) => {
 				// Sort by created_at date in descending order (latest first)
 				const dateA = new Date(a.created_at || a.id);
 				const dateB = new Date(b.created_at || b.id);
 				return dateB.getTime() - dateA.getTime();
-			});
+			}
+		);
 
 		return {
 			business,

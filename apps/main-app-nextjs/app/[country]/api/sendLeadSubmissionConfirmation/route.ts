@@ -33,7 +33,7 @@ export async function POST(
 
   try {
     const data = await request.json();
-    const { name, phone, comment, urlParam, email } = data;
+    const { name, phone, comment, email } = data;
     // Forms and submitLead send pinCode (IN) or zipCode (US).
     const postalCode = data.pinCode ?? data.zipCode ?? data.postalCode ?? '';
 
@@ -49,8 +49,7 @@ export async function POST(
       phone,
       email,
       postalCode,
-      comment,
-      urlParam
+      comment
     });
 
     return Response.json({ success: true, ...result });

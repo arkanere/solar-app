@@ -82,7 +82,7 @@
 	// Stage filter state (only applies to My Leads tab)
 	let selectedStage = $state('all');
 
-	// Derive available (category 1) and my leads (category 2, 3, null/undefined)
+	// Derive available (category 1) and my leads (category 2)
 	let availableLeads = $derived(leads.filter((l) => l.category === 1));
 	let claimedLeads = $derived(leads.filter((l) => l.category !== 1 && l.status !== false));
 	// Won leads get their own tab, so My Leads holds only the ones still in progress

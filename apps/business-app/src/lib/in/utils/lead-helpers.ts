@@ -56,7 +56,7 @@ export function getRelativeTime(dateString: string): { text: string; variant: st
 /**
  * Determine the next action for a lead based on its current state
  * @param stage - Current stage (0-3)
- * @param category - Lead category (1: unclaimed, 2: non-exclusive claimed, 3: exclusive)
+ * @param category - Lead category (1: unclaimed, 2: non-exclusive claimed)
  * @param status - Lead status (active/inactive)
  * @returns Next action text or null
  */
@@ -70,19 +70,6 @@ export function getNextAction(
 	}
 
 	if (category === 2) {
-		switch (stage) {
-			case 0:
-				return 'Call the customer';
-			case 1:
-				return 'Send proposal/quotation if customer is interested, else make the inquiry inactive';
-			case 2:
-				return 'Win the sale';
-			default:
-				return null;
-		}
-	}
-
-	if (category === 3 || category === null) {
 		switch (stage) {
 			case 0:
 				return 'Call the customer';

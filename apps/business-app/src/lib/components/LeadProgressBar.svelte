@@ -15,7 +15,7 @@
 
 	let {
 		currentStage = 0,
-		leadCategory = 3,
+		leadCategory = 1,
 		isActive = true
 	}: LeadProgressBarProps = $props();
 

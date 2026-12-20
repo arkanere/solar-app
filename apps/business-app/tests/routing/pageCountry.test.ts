@@ -129,13 +129,13 @@ describe('country resolution in the /crm load', () => {
 	});
 
 	it('loads a US business, its branches and both kinds of lead', async () => {
-		const mainId = await createUsBusiness({ slug: 'oakland-solar' });
+		const mainId = await createUsBusiness({ slug: 'oakland-solar', state: 'California' });
 		const branchId = await createUsBusiness({ slug: 'oakland-solar-berkeley' });
 		await createBranch(mainId, branchId);
-		// One claimed (business_id + category 2) and one exclusive (urlparams),
+		// One claimed (business_id + category 2) and one available (category 1),
 		// which are the two lead filters this load can reach for a US business.
 		await createUsLead({ businessId: mainId, category: 2 });
-		await createUsLead({ urlparams: '/us/installer/oakland-solar?utm_source=test' });
+		await createUsLead({ category: 1, state: 'California' });
 
 		const data = await crmLoad(context('oakland-solar', 'us', mainId));
 

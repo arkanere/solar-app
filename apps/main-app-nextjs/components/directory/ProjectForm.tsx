@@ -141,17 +141,11 @@ function answerProblems(a: Answers): string[] {
     .map((failure) => LEAD_TEST_REASONS[failure]);
 }
 
-/**
- * The page the lead came from: the location page the visitor was on before this
- * one, or this page. Only /in/solar pages count, because the business app reads
- * an /installer/ source as a lead for that installer alone.
- */
+/** The page of this site the visitor was on before this one, or this page. */
 function leadSource(pathname: string): string {
   if (!document.referrer) return pathname;
   const from = new URL(document.referrer);
-  const isLocationPage =
-    from.origin === window.location.origin && /^\/in\/solar(\/|$)/.test(from.pathname);
-  return isLocationPage ? from.pathname.slice(0, 255) : pathname;
+  return from.origin === window.location.origin ? from.pathname.slice(0, 255) : pathname;
 }
 
 const digits = (value: string) => value.replace(/\D/g, '');

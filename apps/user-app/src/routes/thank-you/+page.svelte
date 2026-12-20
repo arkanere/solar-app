@@ -104,9 +104,7 @@
 	{#if installers.length > 0}
 		<section class="mt-10">
 			<h2 class="mb-4 text-lg font-semibold text-foreground">
-				{customerDetails?.isExclusiveLead
-					? 'Your Solar Installer'
-					: 'Top Solar Installers in Your Area'}
+				Top Solar Installers in Your Area
 			</h2>
 			<div class="grid gap-4 md:grid-cols-2">
 				{#each installers as installer}

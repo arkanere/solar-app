@@ -19,19 +19,11 @@ interface CustomerDetails {
 	billUrl: string | null;
 	billFormat: string | null;
 	/**
-	 * True when the inquiry came in from an installer's own page, so exactly one
-	 * installer is shown. Derived the same way sendLeadSubmissionConfirmation
-	 * derives it for the confirmation email — keep the two in step.
-	 */
-	isExclusiveLead: boolean;
-	/**
 	 * Where a main-app project form lead stands. Null for every other lead:
 	 * those go to installers with no tests and no email confirmation.
 	 */
 	projectStatus: 'not_sent' | 'confirm_email' | 'confirmed' | null;
 }
-
-const EXCLUSIVE_LEAD_URL = /\/(?:solar-panel-installer|installer)\//;
 
 /** The installer columns the page's card list renders. */
 interface Installer {
@@ -54,7 +46,6 @@ const LEAD_SELECTION = {
 	comment: schema.leaddata.comment,
 	email: schema.leaddata.email,
 	district: schema.leaddata.level2,
-	urlparams: schema.leaddata.urlparams,
 	created_at: sql<Date | null>`${schema.leaddata.createdAt}`,
 	isvisible: schema.leaddata.isvisible,
 	bill_cloudinary_public_id: schema.leaddata.billCloudinaryPublicId,
@@ -108,7 +99,6 @@ export const load: PageServerLoad = async ({ url }) => {
 					submittedAt: lead.created_at,
 					billUrl: getSignedBillUrl(lead.bill_cloudinary_public_id, lead.bill_format),
 					billFormat: lead.bill_format,
-					isExclusiveLead: EXCLUSIVE_LEAD_URL.test(lead.urlparams ?? ''),
 					projectStatus: !lead.property_type
 						? null
 						: lead.passed_tests === false || !lead.quote_requested_at

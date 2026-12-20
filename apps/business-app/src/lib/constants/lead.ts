@@ -5,7 +5,7 @@
 
 // ===== TYPES =====
 
-export type LeadCategory = 1 | 2 | 3;
+export type LeadCategory = 1 | 2;
 export type LeadStage = 0 | 1 | 2 | 3;
 export type LeadStatus = boolean;
 
@@ -13,21 +13,19 @@ export type LeadStatus = boolean;
 
 export const LEAD_CATEGORIES = {
 	1: 'Non-Exclusive',
-	2: 'Non-Exclusive-Claimed',
-	3: 'Exclusive'
+	2: 'Non-Exclusive-Claimed'
 } as const;
 
 export const LEAD_CATEGORIES_WITH_ALL = {
 	all: 'All Categories',
 	1: 'Non-Exclusive-Available',
-	2: 'Non-Exclusive-Claimed',
-	3: 'Exclusive'
+	2: 'Non-Exclusive-Claimed'
 } as const;
 
 // ===== STAGE CONSTANTS =====
 
-/** Stages for Exclusive leads (category 3) and Non-Exclusive available leads (category 1) */
-export const EXCLUSIVE_STAGES = [
+/** Stages for Non-Exclusive available leads (category 1) */
+export const AVAILABLE_STAGES = [
 	'New Inquiry',
 	'Contacted',
 	'Proposal Sent',
@@ -75,14 +73,14 @@ export const NON_EXCLUSIVE_CLAIMED_STAGES_MAP = {
  * Get the appropriate stages array based on lead category
  */
 export function getStagesForCategory(category: LeadCategory): readonly string[] {
-	return category === 2 ? NON_EXCLUSIVE_CLAIMED_STAGES : EXCLUSIVE_STAGES;
+	return category === 2 ? NON_EXCLUSIVE_CLAIMED_STAGES : AVAILABLE_STAGES;
 }
 
 /**
  * Get the display stages array based on lead category (includes extra display stage for claimed leads)
  */
 export function getDisplayStagesForCategory(category: LeadCategory): readonly string[] {
-	return category === 2 ? NON_EXCLUSIVE_CLAIMED_DISPLAY_STAGES : EXCLUSIVE_STAGES;
+	return category === 2 ? NON_EXCLUSIVE_CLAIMED_DISPLAY_STAGES : AVAILABLE_STAGES;
 }
 
 /**
@@ -97,9 +95,8 @@ export function getStagesMapForCategory(
 /**
  * Get category label from category number
  */
-export function getCategoryLabel(category: LeadCategory | null): string {
-	if (category === null) return LEAD_CATEGORIES[3]; // Default to Exclusive
-	return LEAD_CATEGORIES[category] ?? LEAD_CATEGORIES[3];
+export function getCategoryLabel(category: LeadCategory): string {
+	return LEAD_CATEGORIES[category];
 }
 
 /**

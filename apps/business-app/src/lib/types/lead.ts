@@ -24,7 +24,7 @@ export interface LeadData {
 	sv_comment_for_businesses: string | null; // Notes visible to businesses
 	urlparams: string | null; // URL parameters from lead source
 	isvisible: boolean;
-	category: LeadCategory; // 1=Non-Exclusive-Available, 2=Non-Exclusive-Claimed, 3=Exclusive
+	category: LeadCategory; // 1=Non-Exclusive-Available, 2=Non-Exclusive-Claimed
 	stage: LeadStage; // 0-3 depending on category
 	status: LeadStatus; // true=Active, false=Inactive
 	claim_count: number; // Number of times this lead has been claimed (max 5)

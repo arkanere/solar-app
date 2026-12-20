@@ -91,8 +91,7 @@ export async function POST(
           phone: data.phone,
           email: data.email,
           postalCode,
-          comment: data.comment,
-          urlParam: data.urlParam
+          comment: data.comment
         });
       } catch (mailError) {
         console.error('Lead confirmation mail failed:', mailError);

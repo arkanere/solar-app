@@ -2,17 +2,13 @@
 // the dashboard and in the CRM with a "Claim Now (Free)" button, next to the
 // claimed copy of itself — and the claimed copy was rendered twice.
 //
-// The three lists the loads merge overlap. `exclusiveLeads` matches on
-// `urlparams`, so a lead submitted from a business's own installer page lands
-// there whatever its category, and the claimed copy inherits the original's
-// urlparams (see api/claimLead). So the original arrived through the exclusive
-// arm, where the `claimedOriginalIds` filter never ran — that filter only
-// covered `nonExclusiveLeads` — and the claimed copy arrived through both the
-// exclusive arm and `nonExclusiveClaimedLeads`.
+// Both came from a rule that gave a lead to the installer whose page it was
+// sent from. Installer pages have no lead form now, so the rule is gone: the
+// source page in `urlparams` must not decide who sees a lead. The leads here
+// keep an installer-page source to prove that.
 //
-// Both loads now drop already-claimed originals and de-duplicate by lead id
-// over the merged list. These call the loads directly, as pageCountry.test.ts
-// does; the `parent()` stub stands in for [business_slug]/+layout.server.ts.
+// These call the load directly, as pageCountry.test.ts does; the `parent()`
+// stub stands in for [business_slug]/+layout.server.ts.
 
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createBusiness, createLead, resetDatabase } from '../helpers/fixtures';
@@ -47,8 +43,7 @@ describe('a claimed lead is listed once and cannot be claimed again', () => {
 			city: 'Hardoi'
 		});
 
-		// Submitted from this business's own installer page, so it matches the
-		// urlparams arm as well as the state-wide non-exclusive arm.
+		// Submitted from this business's own installer page.
 		originalId = await createLead({
 			name: 'Shiv Kumar',
 			category: 1,
@@ -91,5 +86,21 @@ describe('a claimed lead is listed once and cannot be claimed again', () => {
 		const ids = (data.leads ?? []).map((lead) => lead.id);
 
 		expect(ids.filter((id) => id === unclaimedId)).toHaveLength(1);
+		// Listed like any other lead, so the contact details stay masked.
+		expect(data.leads?.find((lead) => lead.id === unclaimedId)?.phone).toContain('*');
+	});
+
+	it('does not show a lead that admin has not listed, whatever its source page', async () => {
+		const unlistedId = await createLead({
+			category: null,
+			district: 'Hardoi',
+			state: 'Uttar Pradesh',
+			urlparams: `/in/installer/${slug}`
+		});
+
+		const data = await crmLoad(context(slug, businessId));
+		const ids = (data.leads ?? []).map((lead) => lead.id);
+
+		expect(ids).not.toContain(unlistedId);
 	});
 });

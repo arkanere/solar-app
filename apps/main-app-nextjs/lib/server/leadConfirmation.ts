@@ -43,12 +43,10 @@ export type LeadConfirmation = {
   email: string;
   postalCode: string;
   comment?: string | null;
-  urlParam?: string | null;
 };
 
 export type LeadConfirmationResult = {
   magicLinkGenerated: boolean;
-  isExclusiveLead: boolean;
 };
 
 export function escapeHtml(value: string): string {
@@ -63,13 +61,10 @@ export async function sendLeadConfirmation(
   country: CountryConfig,
   lead: LeadConfirmation
 ): Promise<LeadConfirmationResult> {
-  const { name, phone, email, postalCode, comment, urlParam } = lead;
-
-  // Exclusive leads go to a single installer, so they get no dashboard link.
-  const isExclusiveLead = Boolean(urlParam && urlParam.includes('/solar-panel-installer/'));
+  const { name, phone, email, postalCode, comment } = lead;
 
   let magicLinkUrl = '';
-  if (country.features.userAccounts && !isExclusiveLead) {
+  if (country.features.userAccounts) {
     try {
       magicLinkUrl = await mintUserMagicLink(country.code, { email, name });
     } catch (magicLinkError) {
@@ -110,5 +105,5 @@ export async function sendLeadConfirmation(
     throw new Error(result.error);
   }
 
-  return { magicLinkGenerated: Boolean(magicLinkUrl), isExclusiveLead };
+  return { magicLinkGenerated: Boolean(magicLinkUrl) };
 }
