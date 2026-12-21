@@ -168,6 +168,8 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdro
 .lb img{max-height:86vh;max-width:min(1400px,94vw);border-radius:8px;background:#fff}
 .lb-x,.lb-nav{position:absolute;background:rgba(255,255,255,.12);color:#fff;border:0;width:46px;height:46px;border-radius:50%;font-size:22px;cursor:pointer}
 .lb-x{top:18px;right:18px}.lb-prev{left:18px;top:50%}.lb-next{right:18px;top:50%}
+.lb-dl{position:absolute;top:18px;right:76px;height:46px;display:inline-flex;align-items:center;padding:0 18px;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font-size:14px;font-weight:600;text-decoration:none}
+.lb-dl:hover{background:rgba(255,255,255,.22)}
 .lb-cap{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:#dfe9e2;font-size:14px}
 
 /* steps */
@@ -467,7 +469,7 @@ footer{background:var(--forest);color:#b9d2c1;padding:36px 0 96px;font-size:14px
     <div class="center">
       <span class="eyebrow">See the work</span>
       <h2 class="h2">A real drawing set: 50.14 kWp office rooftop, Mumbai</h2>
-      <p class="lead">Here are 12 sheets from one delivered package, with client names removed. Click any sheet to view it full size.</p>
+      <p class="lead">Here are 12 sheets from one delivered package, with client names removed. Click any sheet to view it full size, or download all 12 as one PDF.</p>
     </div>
     <div class="sheet-grid" id="sheets">
       <button class="sheet" data-i="0"><img loading="lazy" decoding="async" src="/solar-design-assets/cc60c681bb.webp" alt="Site satellite view"><div><b>Site satellite view</b><small>Location &amp; roof trace</small></div></button>
@@ -485,6 +487,7 @@ footer{background:var(--forest);color:#b9d2c1;padding:36px 0 96px;font-size:14px
     </div>
     <div class="samples-cta">
       <a class="btn btn-sun" href="/solar-design/start">Start your project →</a>
+      <a class="btn btn-wa" href="/solar-design-assets/62d3d48b3a.pdf" download="solar-vipani-sample-drawings-50kWp.pdf">↓ Download sample drawings (PDF, 2.3 MB)</a>
     </div>
   </div>
 </section>
@@ -635,6 +638,7 @@ footer{background:var(--forest);color:#b9d2c1;padding:36px 0 96px;font-size:14px
 
 <div class="lb" id="lb" role="dialog" aria-modal="true">
   <button class="lb-x" aria-label="Close">×</button>
+  <a class="lb-dl" id="lb-dl" href="#" download>↓ Download</a>
   <button class="lb-nav lb-prev" aria-label="Previous">‹</button>
   <img id="lb-img" alt="">
   <button class="lb-nav lb-next" aria-label="Next">›</button>
@@ -693,8 +697,8 @@ footer{background:var(--forest);color:#b9d2c1;padding:36px 0 96px;font-size:14px
 
   // Lightbox
   var sheets = Array.prototype.slice.call(document.querySelectorAll(".sheet"));
-  var lb = document.getElementById("lb"), img = document.getElementById("lb-img"), cap = document.getElementById("lb-cap"), cur = 0;
-  function show(i){ cur = (i + sheets.length) % sheets.length; var s = sheets[cur]; img.src = s.querySelector("img").src; cap.textContent = (cur+1) + " / " + sheets.length + " · " + s.querySelector("b").textContent; lb.classList.add("on"); }
+  var lb = document.getElementById("lb"), img = document.getElementById("lb-img"), cap = document.getElementById("lb-cap"), dl = document.getElementById("lb-dl"), cur = 0;
+  function show(i){ cur = (i + sheets.length) % sheets.length; var s = sheets[cur]; img.src = s.querySelector("img").src; var name = s.querySelector("b").textContent; cap.textContent = (cur+1) + " / " + sheets.length + " · " + name; dl.href = img.src; dl.download = "solar-vipani-sample-" + name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + ".webp"; lb.classList.add("on"); }
   sheets.forEach(function(s, i){ s.addEventListener("click", function(){ show(i); }); });
   lb.querySelector(".lb-x").onclick = function(){ lb.classList.remove("on"); };
   lb.querySelector(".lb-prev").onclick = function(e){ e.stopPropagation(); show(cur-1); };
