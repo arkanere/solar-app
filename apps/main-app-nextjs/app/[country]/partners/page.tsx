@@ -46,6 +46,7 @@ import {
   BarChart3,
   Building2,
   Compass,
+  DraftingCompass,
   Images,
   LayoutDashboard,
   Mail,
@@ -58,9 +59,10 @@ import { Breadcrumb, FAQ, type FaqEntry } from '@/components/directory';
 import { getCountry, isCountry } from '@/lib/countries';
 import { listRecentBusinesses } from '@/lib/directory/data';
 import { BASE_URL, breadcrumbLD, faqLD } from '@/lib/directory/structuredData';
-import { installerUrl } from '@/lib/directory/urls';
+import { installerUrl, solarDesignUrl } from '@/lib/directory/urls';
 import { pageMetadata } from '@/lib/metadata';
 import { getPlatformStats } from '@/lib/stats';
+import { trackAttrs } from '@/lib/track';
 
 /** 15 days, matching the SvelteKit page's `config.isr.expiration`. */
 export const revalidate = 1296000;
@@ -315,6 +317,30 @@ export default async function Page({ params }: { params: Promise<{ country: stri
             </p>
           )}
         </Stack>
+      </Section>
+
+      {/* Cross-sell: the design service on the business app is for the same
+          installers this page recruits. */}
+      <Section>
+        <div className="flex flex-col gap-md rounded-lg border border-line bg-accent-surface p-lg md:flex-row md:items-center md:justify-between">
+          <div className="max-w-prose">
+            <DraftingCompass aria-hidden className="size-6 text-ink-subtle" />
+            <h2 className="mt-sm text-xl text-ink">Need drawings for a project?</h2>
+            <p className="mt-sm text-ink-muted">
+              Get the complete solar design package — layout, 3D model, CEIG-ready SLD, structural
+              drawings, generation report and DPR — delivered in 48 hours. Pay per project, no
+              subscription.
+            </p>
+          </div>
+          <a
+            href={solarDesignUrl('partners')}
+            className="inline-flex shrink-0 items-center gap-xs self-start rounded-md bg-action px-lg py-sm text-base font-semibold text-action-ink no-underline transition-colors duration-fast ease-standard hover:bg-action-hover md:self-center"
+            {...trackAttrs('solar_design_cta_clicked', { source: 'partners' })}
+          >
+            See the design service
+            <ArrowRight aria-hidden className="size-4" />
+          </a>
+        </div>
       </Section>
 
       <Section id="product-working" width="narrow">

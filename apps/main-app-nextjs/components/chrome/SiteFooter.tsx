@@ -13,7 +13,7 @@
  * the rhythm is the grid's gap, not a stack of blocks.
  */
 import type { CountryConfig } from '@/lib/countries';
-import { contentUrl } from '@/lib/directory/urls';
+import { contentUrl, solarDesignUrl } from '@/lib/directory/urls';
 import { Container } from '@/components/layout';
 
 const LINK =
@@ -71,7 +71,12 @@ export function SiteFooter({ country }: { country?: CountryConfig }) {
   // the legacy hooks.server.ts 301s /us/partners to.
   const company = [
     { href: '/about-us', label: 'About Us' },
-    ...(cc === 'in' ? [{ href: `/${cc}/partners`, label: 'Partner with Us' }] : []),
+    ...(cc === 'in'
+      ? [
+          { href: `/${cc}/partners`, label: 'Partner with Us' },
+          { href: solarDesignUrl('footer'), label: 'Solar Design for EPCs' }
+        ]
+      : []),
     ...(cc === 'us' ? [{ href: `/${cc}/business-listing`, label: 'List Your Business' }] : [])
   ];
 

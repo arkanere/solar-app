@@ -27,7 +27,7 @@
  * clear of it.
  */
 import type { CountryConfig } from '@/lib/countries';
-import { contentUrl } from '@/lib/directory/urls';
+import { contentUrl, solarDesignUrl } from '@/lib/directory/urls';
 import { trackAttrs } from '@/lib/track';
 import Link from 'next/link';
 import { Container } from '@/components/layout';
@@ -62,9 +62,6 @@ const SOLAR_GUIDE: NavGroup[] = [
 const CTA =
   'rounded-md bg-action px-sm md:px-md py-xs text-sm font-semibold text-action-ink no-underline transition-colors duration-fast ease-standard hover:bg-action-hover whitespace-nowrap';
 
-const NAV_LINK =
-  'text-sm font-medium text-ink no-underline transition-colors duration-fast ease-standard hover:text-action whitespace-nowrap';
-
 export function SiteHeader({ country }: { country?: CountryConfig }) {
   const cc = country?.code;
   const features = country?.features;
@@ -88,21 +85,30 @@ export function SiteHeader({ country }: { country?: CountryConfig }) {
       ]
     : [];
 
+  // IN only: the design service is for Indian EPCs.
+  const forInstallers: NavGroup[] = [
+    {
+      group: 'For Installers',
+      items: [
+        { href: '/in/partners', label: 'Partner with Us' },
+        { href: solarDesignUrl('nav'), label: 'Solar Design Service' }
+      ]
+    }
+  ];
+
   const showGuide = !country || features?.seoContentFamilies;
   const mobileMenu: NavGroup[] = [
     ...(showGuide ? SOLAR_GUIDE : []),
     ...findSolar,
     ...(country
-      ? [
-          {
-            group: 'Installers',
-            items: [
-              cc === 'in'
-                ? { href: '/in/partners', label: 'Partner with Us' }
-                : { href: `/${cc}/business-form`, label: 'List Your Business' }
-            ]
-          }
-        ]
+      ? cc === 'in'
+        ? forInstallers
+        : [
+            {
+              group: 'Installers',
+              items: [{ href: `/${cc}/business-form`, label: 'List Your Business' }]
+            }
+          ]
       : [])
   ];
 
@@ -132,7 +138,8 @@ export function SiteHeader({ country }: { country?: CountryConfig }) {
 
           <div className="flex items-center gap-xs md:gap-sm">
             {/* The two countries ask for different things. IN sells quotes to
-                homeowners and recruits installers at /in/partners; US has no
+                homeowners and, under For Installers, recruits installers at
+                /in/partners and sells the design service; US has no
                 lead funnel live, so its one CTA is the business listing. */}
             {country && cc === 'in' ? (
               <>
@@ -143,9 +150,9 @@ export function SiteHeader({ country }: { country?: CountryConfig }) {
                 >
                   Get Quotes
                 </a>
-                <a href={`/${cc}/partners`} className={`${NAV_LINK} hidden md:inline`}>
-                  Partner with Us
-                </a>
+                <div className="hidden md:block">
+                  <NavMenu label="For Installers" groups={forInstallers} align="right" />
+                </div>
               </>
             ) : null}
 

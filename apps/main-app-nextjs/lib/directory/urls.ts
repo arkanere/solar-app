@@ -107,3 +107,12 @@ export function contentUrl(path = '/'): string {
   const family = path.split('/')[1] ?? '';
   return MOVED_TO_ROOT.includes(family) ? path : `/in${path}`;
 }
+
+/**
+ * The Solar Design service page for EPCs. It lives on the business app, so
+ * the href is absolute. `placement` becomes `utm_medium`, so PostHog on that
+ * page shows which link on this site sent the visit. India only.
+ */
+export function solarDesignUrl(placement: 'nav' | 'footer' | 'partners'): string {
+  return `https://business.solarvipani.com/solar-design?utm_source=solarvipani&utm_medium=${placement}`;
+}
