@@ -6,6 +6,7 @@
 	import { Badge } from '$lib/components/ui/badge';
 	import { Button } from '$lib/components/ui/button';
 	import { Textarea } from '$lib/components/ui/textarea';
+	import LeadProof from '$lib/components/LeadProof.svelte';
 	import LeadProgressBar from '$lib/components/LeadProgressBar.svelte';
 	import { ArrowLeft, ArrowRight, Trophy } from '@lucide/svelte';
 	import { getStageLabel, type LeadStage } from '$lib/constants/lead';
@@ -107,8 +108,9 @@
 	</div>
 
 	<Card.Root class="gap-0 py-0 divide-y">
-		<section class="p-6">
-			<h2 class="mb-4 text-sm font-semibold text-foreground">Details</h2>
+		<section class="space-y-4 p-6">
+			<h2 class="text-sm font-semibold text-foreground">Details</h2>
+			<LeadProof proof={lead.proof} />
 			<dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-3 text-sm">
 				<dt class="text-muted-foreground">Phone</dt>
 				<dd class="text-foreground">{lead.phone ?? '-'}</dd>

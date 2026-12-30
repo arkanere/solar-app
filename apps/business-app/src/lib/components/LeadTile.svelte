@@ -3,6 +3,7 @@
 	import { page } from '$app/stores';
 	import { Button } from '$lib/components/ui/button';
 	import DeleteButton from '$lib/components/DeleteButton.svelte';
+	import LeadProof from '$lib/components/LeadProof.svelte';
 	import * as Card from '$lib/components/ui/card';
 	import { Badge } from '$lib/components/ui/badge';
 	import { cn } from '$lib/utils';
@@ -150,6 +151,11 @@
 	<!-- COMPACT INFO - Always Visible -->
 	<Card.Content class="p-0">
 		<div class="px-6 py-4 space-y-3">
+			<LeadProof
+				proof={lead.proof}
+				hint={lead.category === 1 ? 'Claim to see the contact details and the uploaded file.' : null}
+			/>
+
 			<!-- Next Step (claimed leads) -->
 			{#if nextStep}
 				<div class="flex items-center gap-2 rounded-md bg-primary/10 px-3 py-2 text-sm">

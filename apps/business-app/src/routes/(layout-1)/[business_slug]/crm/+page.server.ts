@@ -1,6 +1,7 @@
 import type { PageServerLoad } from './$types';
 import { db } from '$lib/server/db';
 import { IN_LEAD_SELECTION } from '$lib/server/unifiedRead';
+import { leadProof, type LeadProofInput } from '$lib/server/leadProof';
 import { businessAccounts, businessProfiles, leaddata, leaddataClaimrequests } from '@solar/db/schema';
 import { accountOfProfile, businessInCountry } from '$lib/server/writeTargets';
 import { and, desc, eq, exists, gte, inArray, isNotNull, ne, not, sql, type SQL } from 'drizzle-orm';
@@ -63,6 +64,28 @@ const originalHasFile = (ofType: SQL) =>
 	).mapWith(Boolean);
 const hasBill = originalHasFile(sql`${original.propertyType} IS DISTINCT FROM 'pump'`);
 const hasWaterPhoto = originalHasFile(eq(original.propertyType, 'pump'));
+
+const source = alias(leaddata, 'source');
+
+// What leadProof() reads. These hold the customer's location, so the load turns
+// them into text and never returns them.
+const proofColumns = (table: typeof leaddata | typeof source) => ({
+	passedTests: table.passedTests,
+	emailConfirmedAt: table.emailConfirmedAt,
+	propertyType: table.propertyType,
+	ownership: table.ownership,
+	installWhen: table.installWhen,
+	latitude: table.latitude,
+	longitude: table.longitude,
+	siteAddress: table.siteAddress,
+	billCloudinaryPublicId: table.billCloudinaryPublicId
+});
+
+type LeadWithAnswers = Lead & { answers: LeadProofInput | null };
+
+function withProof({ answers, ...lead }: LeadWithAnswers): Lead {
+	return { ...lead, proof: leadProof(answers) } as unknown as Lead;
+}
 
 export const load: PageServerLoad<PageData> = async ({ parent }) => {
 	// The country comes from the layout, which resolved it from the slug. These
@@ -146,9 +169,16 @@ export const load: PageServerLoad<PageData> = async ({ parent }) => {
 		const claimedLeadIds = new Set(claimedLeadRows.map((row) => row.lead_id));
 
 		// ✅ Fetch non-exclusive claimed leads for main business and all branches
-		const nonExclusiveClaimedLeads = (await db
-			.select({ ...IN_LEAD_SELECTION, has_bill: hasBill, has_water_photo: hasWaterPhoto })
+		// The answers are on the original lead, like the bill.
+		const claimedRows = (await db
+			.select({
+				...IN_LEAD_SELECTION,
+				has_bill: hasBill,
+				has_water_photo: hasWaterPhoto,
+				answers: proofColumns(source)
+			})
 			.from(leaddata)
+			.leftJoin(source, eq(source.id, leaddata.originalId))
 			.where(
 				and(
 					eq(leaddata.countryCode, country),
@@ -157,7 +187,8 @@ export const load: PageServerLoad<PageData> = async ({ parent }) => {
 					eq(leaddata.isvisible, true)
 				)
 			)
-			.orderBy(desc(leaddata.id))) as unknown as Lead[];
+			.orderBy(desc(leaddata.id))) as unknown as LeadWithAnswers[];
+		const nonExclusiveClaimedLeads = claimedRows.map(withProof);
 
 		// ✅ Extract original_id of claimed leads (i.e., leads that were originally non-exclusive)
 		const claimedOriginalIds = new Set(nonExclusiveClaimedLeads.map((lead) => lead.original_id));
@@ -166,8 +197,12 @@ export const load: PageServerLoad<PageData> = async ({ parent }) => {
 		// Only exclude leads that are unavailable (claim_count > 4) AND older than 60 days
 		let nonExclusiveLeads: Lead[] = [];
 		if (uniqueStates.length > 0) {
-			nonExclusiveLeads = (await db
-				.select({ ...IN_LEAD_SELECTION, claim_count: sql<number>`COALESCE(${leaddata.claimCount}, 0)` })
+			const availableRows = (await db
+				.select({
+					...IN_LEAD_SELECTION,
+					claim_count: sql<number>`COALESCE(${leaddata.claimCount}, 0)`,
+					answers: proofColumns(leaddata)
+				})
 				.from(leaddata)
 				.where(
 					and(
@@ -181,7 +216,8 @@ export const load: PageServerLoad<PageData> = async ({ parent }) => {
 						not(sql`COALESCE(${leaddata.claimCount}, 0) > 4`)
 					)
 				)
-				.orderBy(desc(leaddata.id))) as unknown as Lead[];
+				.orderBy(desc(leaddata.id))) as unknown as LeadWithAnswers[];
+			nonExclusiveLeads = availableRows.map(withProof);
 		}
 
 		// ✅ Remove non-exclusive leads that have been claimed

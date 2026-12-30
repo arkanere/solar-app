@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/stores';
 	import { onMount } from 'svelte';
-	import { replaceState } from '$app/navigation';
+	import { invalidateAll, replaceState } from '$app/navigation';
 	import { toast } from 'svelte-sonner';
 	import CustomerInquiry from '$lib/components/CustomerInquiry.svelte';
 
@@ -52,12 +52,16 @@
 			: {}
 	);
 
-	function handleClaimSuccess({ leadId, result }: { leadId: number; result: any }) {
+	async function handleClaimSuccess({ leadId, result }: { leadId: number; result: any }) {
 		leads = leads.filter((lead: any) => lead.id !== leadId);
 		if (result.newLead) {
 			leads = [result.newLead, ...leads];
 		}
 		toast.success('Lead claimed and allocated successfully!');
+		// The claim API returns the bare row. Load again for the bill link and the
+		// "Verified Lead" list, so they show without a page reload.
+		await invalidateAll();
+		if ($page.data.leads) leads = $page.data.leads;
 	}
 </script>
 
