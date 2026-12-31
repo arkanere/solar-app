@@ -58,9 +58,9 @@
 			label: 'Update your leads',
 			detail: `${claimGate.staleLeadsCount} of ${claimGate.totalClaimedLeads} stuck at "Claimed" — update ${claimGate.staleLeadsToUpdate} more`,
 			met: claimGate.staleLeadsToUpdate === 0,
-			// Opens one stuck lead with its stage button highlighted
+			// Opens one stuck lead, scrolled to its stage section, with the button highlighted
 			action: claimGate.staleLeadId != null
-				? `/${businessSlug}/crm/leads/${claimGate.staleLeadId}?guide=stage`
+				? `/${businessSlug}/crm/leads/${claimGate.staleLeadId}?guide=stage#stage`
 				: `/${businessSlug}/crm`,
 			actionLabel: claimGate.staleLeadId != null ? 'Update lead' : 'Open CRM'
 		},
@@ -105,7 +105,11 @@
 </script>
 
 {#if claimGate.isBlocked}
-	<Card.Root class="mb-6 border-destructive/40 bg-destructive/5">
+	<!-- A paused "Claim Now" button links to #claim-gate; the ring shows when it does -->
+	<Card.Root
+		id="claim-gate"
+		class="mb-6 scroll-mt-4 border-destructive/40 bg-destructive/5 target:ring-2 target:ring-destructive"
+	>
 		<Card.Header class="pb-3">
 			<div class="flex items-center gap-3">
 				<ShieldAlert class="text-destructive shrink-0" size={24} />

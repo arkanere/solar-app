@@ -163,7 +163,8 @@
 		</section>
 
 		{#if lead.category !== 1}
-			<section class="p-6 space-y-4">
+			<!-- The claim gate's "Update lead" button links to #stage -->
+			<section id="stage" class="scroll-mt-4 p-6 space-y-4">
 				<h2 class="text-sm font-semibold text-foreground">Stage</h2>
 				<LeadProgressBar currentStage={lead.stage} leadCategory={lead.category} isActive={lead.status} />
 

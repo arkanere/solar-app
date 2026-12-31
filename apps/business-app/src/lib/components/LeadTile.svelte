@@ -234,12 +234,8 @@
 						<p class="text-xs text-destructive font-semibold mb-2">
 							Claiming paused — complete the requirements shown above to resume
 						</p>
-						<Button
-							class="w-full"
-							disabled={true}
-						>
-							Claim Now (Free)
-						</Button>
+						<!-- Jumps to the "Claiming Paused" card (ClaimGateCard) -->
+						<Button class="w-full" href="#claim-gate">Claim Now (Free)</Button>
 					{:else}
 						<Button
 							class="w-full"
