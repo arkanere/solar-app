@@ -6,6 +6,7 @@
 <script lang="ts">
 	import { Button } from '$lib/components/ui/button';
 	import PublicNavbar from '$lib/components/PublicNavbar.svelte';
+	import { trackAttrs } from '$lib/track';
 
 	let { data } = $props();
 
@@ -90,6 +91,28 @@
 					<p class="text-muted-foreground text-sm">{b.desc}</p>
 				</div>
 			{/each}
+		</div>
+	</section>
+
+	<!-- Solar Design service. Full reload: /solar-design is plain HTML from a +server.ts, not a page route. -->
+	<section class="px-4 pb-16 max-w-5xl mx-auto">
+		<div class="rounded-xl border border-border bg-card p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+			<div class="max-w-2xl">
+				<h2 class="text-xl md:text-2xl font-semibold mb-2">Solar Vipani Design</h2>
+				<p class="text-muted-foreground text-sm">
+					Get the complete solar design package for your project: layout, 3D model, CEIG-ready SLD,
+					structural drawings, generation report and DPR. Delivered in 48 hours.
+				</p>
+			</div>
+			<Button
+				href="/solar-design"
+				size="lg"
+				class="shrink-0"
+				data-sveltekit-reload
+				{...trackAttrs('solar_design_cta_clicked', { source: 'business_home' })}
+			>
+				See the design service
+			</Button>
 		</div>
 	</section>
 
